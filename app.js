@@ -3,7 +3,7 @@ const SB_URL='https://rsirxtxeiolsaultreuz.supabase.co';
 const SB_KEY='sb_publishable_VYVOJ--pfOlhIES2swipGg_E33b0185';
 const CONTACT=''; // Kontakt für die Datenschutzerklärung, z. B. 'name@example.com' (leer = Zeile wird nicht angezeigt)
 const IMPRESSUM={name:'',addr:'',mail:CONTACT}; // Pflichtangaben nach § 5 DDG, vor dem Launch ausfüllen (Name, Straße, PLZ Ort)
-const BUILD='34';
+const BUILD='36';
 const $=id=>document.getElementById(id);
 const LS={get:(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch{return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del:k=>{try{localStorage.removeItem(k)}catch{}}};
 const ICON=n=>`<svg class="ic"><use href="#i-${n}"/></svg>`;
@@ -23,60 +23,90 @@ let ck={recipes:[],folders:[],...LS.get('sb_ck',{})};
 ck.recipes.forEach(r=>{delete r.data;r.notes=r.notes||{ing:'',steps:''}}); // frühere, von Fremdseiten geladene Rezepttexte werden nicht mehr gespeichert
 applyLang(); // statische Texte in der gewählten Sprache
 
+/* ---------- Eigene Rückfragen statt Browser-Fenster ---------- */
+// ask('Text') liefert true/false, mit {input:'Vorgabe'} den eingegebenen Text oder null
+let askDone=null;
+function ask(text,o={}){
+  askDone?.(null);
+  return new Promise(res=>{
+    const back=document.activeElement,inp=o.input!==undefined;
+    $('askT').textContent=text;$('askIn').hidden=!inp;$('askIn').value=o.input||'';
+    $('askOk').textContent=o.ok||tr('OK');$('askOk').className='btn'+(o.danger?' danger':'');$('askNo').textContent=tr('Abbrechen');
+    $('ask').hidden=false;
+    setTimeout(()=>(inp?$('askIn'):o.danger?$('askNo'):$('askOk')).focus(),60); // erst nach dem Tastendruck, sonst bestätigt Enter die Frage gleich mit
+    askDone=v=>{askDone=null;$('ask').hidden=true;back?.focus?.({preventScroll:true});res(inp?(v?$('askIn').value.trim():null):!!v)};
+  });
+}
+document.querySelector('#ask form').onsubmit=e=>{e.preventDefault();askDone?.(true)};
+$('askNo').onclick=()=>askDone?.(false);
+$('ask').onclick=e=>{if(e.target===$('ask'))askDone?.(false)};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')askDone?.(false)});
+
 /* ---------- Tabs ---------- */
 const NAV=[...document.querySelectorAll('nav button')];
-function moveInd(){const i=Math.max(0,NAV.findIndex(x=>x.classList.contains('on'))),e=$('navInd');
-  e.style.width=`calc((100% - 12px) / ${NAV.length})`;e.style.transform=`translateX(${i*100}%)`}
-const SUB=['chat','pet','ck','set']; // liegen hinter „Mehr“
+const SUB=['chat','pet','ck','set','jr']; // liegen hinter „Mehr“
 let curTab='bake';
-function goTab(n){
+function goTab(n,back){
+  if(!back&&n!==curTab)try{history.pushState({tab:n},'')}catch{} // Zurück-Taste führt durch die Seiten statt aus der App
   curTab=n;const nb=SUB.includes(n)?'more':n;
-  NAV.forEach(x=>x.classList.toggle('on',x.dataset.tab===nb));moveInd();
+  NAV.forEach(x=>x.classList.toggle('on',x.dataset.tab===nb));
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.id==='tab-'+n));
   window.scrollTo(0,0);
 }
 NAV.forEach(b=>b.onclick=()=>{if(b.dataset.tab!==curTab)goTab(b.dataset.tab)});
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>goTab(b.dataset.go));
-moveInd();
+addEventListener('popstate',e=>{
+  askDone?.(false);if(!$('vid').hidden)$('vClose').click();
+  goTab(e.state?.tab||'bake',true);
+});
 
 /* ---------- Daten aus Supabase ---------- */
-async function loadBreads(){
-  try{
-    const r=await fetch(`${SB_URL}/rest/v1/breads?select=*,bread_steps(*)&order=sort_order`,{headers:{apikey:SB_KEY}});
-    if(!r.ok)throw new Error(r.status);
-    breads=await r.json();
-    breads.forEach(b=>b.bread_steps.sort((a,c)=>a.position-c.position));
-    LS.set('sb_breads',breads);
-  }catch(e){breads=LS.get('sb_breads',[]);if(!breads.length)toast(tr('Brotsorten konnten nicht geladen werden. Bitte Internet prüfen.'))}
-  EXTRA_BREADS.forEach(x=>{if(!breads.some(b=>b.slug===x.slug))breads.push(x)});
-  syncCkBreads();
-  fillSelects();setMode(mode);render();
+let breadsReady=false,breadTouched=false,calcTouched=false,timeTouched=false;
+function useBreads(list){
+  breads=[...list];EXTRA_BREADS.forEach(x=>{if(!breads.some(b=>b.slug===x.slug))breads.push(x)});
+  syncCkBreads();fillSelects();if(!timeTouched)setMode(mode);render();
 }
+// Erst mit den gespeicherten Sorten zeichnen, dann im Hintergrund auffrischen: so hängt die App nie am Netz
+async function loadBreads(){
+  const cached=LS.get('sb_breads',[]);useBreads(cached);
+  try{
+    const ac=new AbortController(),to=setTimeout(()=>ac.abort(),10000);
+    const r=await fetch(`${SB_URL}/rest/v1/breads?select=*,bread_steps(*)&order=sort_order`,{headers:{apikey:SB_KEY},signal:ac.signal});
+    if(!r.ok)throw new Error(r.status);
+    const list=await r.json();clearTimeout(to);
+    list.forEach(b=>b.bread_steps.sort((a,c)=>a.position-c.position));
+    breadsReady=true;
+    if(JSON.stringify(list)!==JSON.stringify(cached)){LS.set('sb_breads',list);useBreads(list)}
+  }catch(e){if(!cached.length)toast(tr('Ein paar Brotsorten fehlen noch. Sie erscheinen, sobald du Internet hast.'))}
+  if(plan&&!pb()&&(breadsReady||plan.slug.startsWith('ck-'))){plan=null;LS.del('sb_plan');render();toast(tr('Das Rezept zu deinem Plan gibt es nicht mehr. Der Plan wurde beendet.'))}
+}
+addEventListener('online',()=>{if(!breadsReady)loadBreads()});
 // Rezepte, die zu einer Brotsorte passen (Stichwörter im Rezepttitel)
 const KW={glutenfrei:['glutenfrei'],weizen:['weizen','weißbrot','baguette'],dinkel:['dinkel'],roggen:['roggen','bauernbrot'],vollkorn:['vollkorn'],koerner:['körner','saaten','mehrkorn'],mischbrot:['mischbrot'],walnuss:['walnuss'],kartoffel:['kartoffel'],sonnenblumen:['sonnenblume'],ciabatta:['ciabatta'],baguette:['baguette'],broetchen:['brötchen','semmel'],focaccia:['focaccia']};
 const match=b=>{const k=KW[b.slug]||[b.name.toLowerCase()];return ck.recipes.filter(r=>k.some(w=>r.title.toLowerCase().includes(w)))};
 function fillSelects(){
   const own=breads.filter(b=>!b.raw),raws=breads.filter(b=>b.raw),sc=Object.fromEntries(own.map(b=>[b.slug,match(b).length]));
-  const opts=[...own].sort((a,b)=>sc[b.slug]-sc[a.slug]).map(b=>`<option value="${esc(b.slug)}">${esc(td(b.name))}${sc[b.slug]?' · '+tr('passt zu deinen Rezepten'):''}</option>`).join('');
+  const opts=[...own].sort((a,b)=>sc[b.slug]-sc[a.slug]).map(b=>`<option value="${esc(b.slug)}">${esc(td(b.name))}</option>`).join('');
   const optR=raws.length?`<optgroup label="${esc(tr('Meine Rezepte'))}">${raws.map(b=>`<option value="${esc(b.slug)}">${esc(b.name)}</option>`).join('')}</optgroup>`:'';
-  [['bread',opts+optR],['cBread',opts]].forEach(([id,h])=>{const e=$(id),v=e.value;e.innerHTML=h;if(v&&getBread(v)&&(id==='bread'||!getBread(v).raw))e.value=v});
+  [['bread',opts+optR],['cBread',opts]].forEach(([id,h])=>{const e=$(id),v=e.value;e.innerHTML=h;if(v&&(id==='bread'?breadTouched:calcTouched)&&getBread(v)&&(id==='bread'||!getBread(v).raw))e.value=v});
   showInfo();fillSetup();calc();
 }
 const getBread=s=>breads.find(b=>b.slug===s);
 function showInfo(){
   const b=getBread($('bread').value);if(!b){$('breadInfo').textContent='';$('ckMatch').innerHTML='';return}
-  $('amountRow').hidden=!!b.raw;$('scaleL').hidden=!b.raw;$('allergy').textContent=b.raw?'':allergyText(b);
+  $('amountRow').hidden=!!b.raw;$('scaleL').hidden=!b.raw;$('doughInfo').textContent='';
   if(b.raw){
     const n=b.raw.starterG,r=RATIOS[1],a=Math.max(1,Math.ceil(n/(1+2*r[0])));$('ckMatch').innerHTML='';
-    $('breadInfo').textContent=tr('Eigenes Rezept · {0} Schritte. Die Dauer der Schritte wurde aus deinem Text abgelesen und kann abweichen.',b.bread_steps.length)
+    $('breadInfo').textContent=tr('Eigenes Rezept, {0} Schritte. Die Dauer der Schritte wurde aus deinem Text abgelesen und kann abweichen.',b.bread_steps.length)
       +(n?' '+tr('Das Rezept braucht ca. {0} g Starter. Füttere dafür z. B. {1} g Anstellgut mit {2} Wasser und {3} Mehl ({4}).',n,a,fmt(a*r[0]),fmt(a*r[0]),rLbl(r)):'');
     return;
   }
-  $('breadInfo').textContent=tr('{0}. Teig: {1}% Wasser, {2}% Starter, {3}% Salz (bezogen auf das Mehl).',td(b.tagline),b.hydration_pct,b.starter_pct,b.salt_pct)+(LEVEL==='neu'?'':' '+(fit(b)||''));
+  $('breadInfo').textContent=td(b.tagline)+'. '+allergyText(b);
+  $('doughInfo').textContent=tr('Teig: {0} % Wasser, {1} % Starter, {2} % Salz (bezogen auf das Mehl).',b.hydration_pct,b.starter_pct,b.salt_pct)+' '+(fit(b)||'');
   const m=match(b).slice(0,3);
   $('ckMatch').innerHTML=m.length?`<p class="muted" style="margin:0 0 4px">${esc(tr('Aus deinen Rezepten:'))}</p>`+m.map(r=>`<a href="${esc(r.url)}" target="_blank" rel="noopener">${ICON('link')} ${esc(r.title)}</a>`).join(''):'';
 }
-$('bread').onchange=showInfo;
+$('bread').onchange=()=>{breadTouched=true;showInfo()};
 
 /* ---------- Mengen ---------- */
 const dec=x=>String(x).replace('.',LANG==='de'?',':'.');
@@ -104,7 +134,8 @@ function calc(){
   else if(pe>0){flour=pe*b.flour_per_person_g;head=tr('Für {0}:',persons(pe))}
   $('cResult').innerHTML=flour?`<p class="muted" style="margin:0">${esc(head)}</p>`+ingHTML(ingredients(b,flour)):`<p class="muted">${esc(tr('Gib Personen oder eine Menge ein.'))}</p>`;
 }
-['cBread','cPersons','cAmount'].forEach(id=>$(id).addEventListener('input',calc));
+[['cPersons','cAmount'],['cAmount','cPersons']].forEach(([a,b])=>$(a).addEventListener('input',()=>{if($(a).value)$(b).value='';calc()})); // es gilt immer nur eine Angabe
+$('cBread').addEventListener('input',()=>{calcTouched=true;calc()});
 
 /* ---------- Wasser-Guide: Wasseraufnahme je Mehlsorte (Richtwerte, Wasser auf 500 g Mehl) ---------- */
 const FLOURS=[
@@ -164,6 +195,7 @@ function adj(t){
 }
 const saveQuiet=()=>{LS.set('sb_quiet',quiet);quietUI();render();preview()};
 function quietUI(){
+  $('quietState').textContent=quiet.on?quiet.wins.map(w=>tr('{0} bis {1}',w.from,w.to)).join(', '):tr('Aus');
   $('qOn').checked=quiet.on;$('qWins').style.opacity=quiet.on?1:.5;$('qAdd').hidden=quiet.wins.length>=3;
   const dn=ALLDAYS.map(i=>new Date(2024,0,7+i).toLocaleDateString(LOCALE(),{weekday:'short'}).slice(0,2)); // 7.1.2024 war ein Sonntag
   $('qWins').innerHTML=quiet.wins.map((w,i)=>`<div class="qw"><div class="row"><label>${esc(tr('Von'))}<input type="time" data-q="from" data-i="${i}" value="${w.from}"></label><label>${esc(tr('Bis'))}<input type="time" data-q="to" data-i="${i}" value="${w.to}"></label></div><div class="days">${[1,2,3,4,5,6,0].map(d=>`<button type="button" data-d="${d}" data-i="${i}" class="${w.days.includes(d)?'on':''}">${esc(dn[d])}</button>`).join('')}${quiet.wins.length>1?`<button type="button" class="rm" data-rm="${i}" aria-label="${esc(tr('Entfernen'))}">${ICON('trash')}</button>`:''}</div></div>`).join('');
@@ -184,20 +216,22 @@ const RATIOS=[[1,3,6,'Schnelle Reifung. Sinnvoll, wenn du zeitnah backen möchte
   [10,8,14,'Sehr lange Reifezeit. Kann als Vorbereitung auf eine Kühlschrankpause sinnvoll sein.']];
 const rLbl=r=>`1:${r[0]}:${r[0]}`;
 const withOver=(b,o)=>o?{...b,bread_steps:b.bread_steps.map((s,i)=>o[i]!=null?{...s,minutes:o[i]}:s)}:b;
-const pb=()=>{const b=plan&&getBread(plan.slug);return b&&withOver(b,plan.over)};
+// Der Plan trägt sein Brot selbst mit: gelöschte oder geänderte Rezepte bringen ihn nicht durcheinander
+const planBase=()=>plan?(plan.bread?.raw?plan.bread:getBread(plan.slug)||plan.bread||null):null;
+const pb=()=>{const b=planBase();return b?withOver(b,plan.over):null};
 const isBake=s=>s.bake||/^Backen/.test(s.title);
 const bakeIdx=S=>S.findIndex(isBake);
 const lastBake=S=>S.reduce((k,s,i)=>isBake(s)?i:k,-1);
 // Zeitpunkt, zu dem das Ziel erreicht ist, wenn man bei Schritt from um start beginnt
+const goalStop=(S,goal)=>{const bi=bakeIdx(S);return goal==='oven'&&bi>0?bi-1:goal==='out'&&bi>=0?lastBake(S):S.length-1};
 function milestone(b,goal,from,start){
-  const S=b.bread_steps,bi=bakeIdx(S);let t=adj(start);
-  const stop=goal==='oven'&&bi>0?bi-1:goal==='out'&&bi>=0?lastBake(S):S.length-1;
+  const S=b.bread_steps,stop=goalStop(S,goal);let t=adj(start);
   for(let i=from;i<=stop;i++)t=stepEnd(S[i],t);
   return t;
 }
 // Spätester Start, damit das Ziel zur Zielzeit erreicht ist (Ruhezeit eingerechnet)
 function startFor(b,goal,from,target){
-  const S=b.bread_steps,bi=bakeIdx(S),stop=goal==='oven'&&bi>0?bi-1:goal==='out'&&bi>=0?lastBake(S):S.length-1;
+  const S=b.bread_steps,stop=goalStop(S,goal);
   // milestone() wächst mit dem Start; also den spätesten Start per Halbierung suchen (auf die Minute genau)
   let lo=target-S.slice(from,stop+1).reduce((a,x)=>a+x.minutes,0)*6e4-14*864e5,hi=target;
   for(let k=0;k<45&&hi-lo>6e4;k++){const mid=Math.floor((lo+hi)/2);if(milestone(b,goal,from,mid)<=target)lo=mid;else hi=mid}
@@ -237,59 +271,73 @@ function tempNote(){
   return (Math.abs(p)<3?tr('Wie im Rezept (gilt für ca. {0}).',tStr(TREF)):p>0?tr('Bei {0} dauern die Gehzeiten etwa {1} % länger als im Rezept.',tStr(temp),p):tr('Bei {0} dauern die Gehzeiten etwa {1} % kürzer als im Rezept.',tStr(temp),-p))
     +(sp!==1?' '+tr('Dein Starter ist dabei eingerechnet.'):'');
 }
-function setTemp(v){
-  v=Math.round(tIn(v));if(!(v>=5&&v<=40))return;temp=v;LS.set('sb_temp',v);
+function setTemp(v,el){
+  v=v===''?NaN:Math.round(tIn(v));
+  if(!(v>=5&&v<=40)){if(el){el.value=tShow(temp);toast(tr('Bitte eine Temperatur zwischen {0} und {1} eingeben.',tStr(5),tStr(40)))}return}
+  temp=v;LS.set('sb_temp',v);
   document.querySelectorAll('.tempIn').forEach(i=>{if(document.activeElement!==i)i.value=tShow(v)});
-  document.querySelectorAll('.tempNote').forEach(e=>e.textContent=tempNote());
-  if(plan){const keep=Object.fromEntries(Object.entries(plan.over||{}).filter(([i])=>+i<=plan.idx)),fut=overFor(getBread(plan.slug),'',v,plan.idx+1);plan.temp=v;plan.over=Object.keys({...keep,...fut}).length?{...keep,...fut}:null;LS.set('sb_plan',plan);render()}
+  document.querySelectorAll('.tempNote').forEach(e=>e.textContent=tempNote());stateUI();
+  if(plan&&pb()){const keep=Object.fromEntries(Object.entries(plan.over||{}).filter(([i])=>+i<=plan.idx)),fut=overFor(planBase(),'',v,plan.idx+1);plan.temp=v;plan.over=Object.keys({...keep,...fut}).length?{...keep,...fut}:null;LS.set('sb_plan',plan);render()}
   preview();feedGuide();
 }
-document.querySelectorAll('.tempIn').forEach(i=>i.addEventListener('change',()=>setTemp(i.value)));
+document.querySelectorAll('.tempIn').forEach(i=>i.addEventListener('change',()=>setTemp(i.value,i)));
 function tempLabels(){document.querySelectorAll('.tempLbl').forEach(e=>e.textContent=tr('Raumtemperatur')+' ('+tUnit()+')')}
 const setupBread=()=>{const b=getBread($('bread').value);if(!b)return null;
   const from=+$('fromStep').value||0,ri=$('ratio').value,o=overFor(b,from===0?ri:'',temp);
   return {b:withOver(b,o),over:o,from,ratio:ri===''?null:+ri}};
+const stateUI=()=>{$('fineState').textContent=$('tempState').textContent=tStr(temp)};
 function preview(){
-  const s=setupBread(),p=$('planPrev');if(!s){p.textContent='';return}
+  const s=setupBread(),p=$('planPrev');$('earliest').hidden=true;$('planRes').classList.remove('warn');if(!s){p.textContent='';return}
   const raw=new Date($('start').value).getTime();if(!raw){p.textContent='';return}
   if(mode==='end'){
     const g=$('goal').value,st=startFor(s.b,g,s.from,raw);
-    p.textContent=st<Date.now()-6e4?tr('Bis dahin reicht die Zeit nicht mehr. Frühestens möglich: {0} um {1}.',goalName(g),hhmm(milestone(s.b,g,s.from,Date.now())))
-      :tr('Dafür musst du {0} starten.',hhmm(st));
-  }else p.textContent=tr('Voraussichtlich Backbeginn im Ofen {0} · essfertig {1}.',hhmm(milestone(s.b,'oven',s.from,raw)),hhmm(milestone(s.b,'eat',s.from,raw)));
+    const no=st<Date.now()-6e4;$('earliest').hidden=!no;$('planRes').classList.toggle('warn',no);
+    p.textContent=no?tr('Bis dahin reicht die Zeit nicht mehr. Frühestens möglich: {0} um {1}.',goalName(g),hhmm(milestone(s.b,g,s.from,Date.now())))
+      :tr('Los geht es {0}.',hhmm(st));
+  }else p.textContent=tr('In den Ofen {0}, essfertig {1}.',hhmm(milestone(s.b,'oven',s.from,raw)),hhmm(milestone(s.b,'eat',s.from,raw)));
 }
 function fillSetup(){
   const b=getBread($('bread').value);if(!b)return;
   const fs=$('fromStep'),old=fs.value;
   fs.innerHTML=b.bread_steps.map((s,i)=>`<option value="${i}">${i+1}. ${esc(td(s.title))}</option>`).join('');if(old&&+old<b.bread_steps.length)fs.value=old;
   const ro=$('ratio'),rv=ro.value;
-  ro.innerHTML=`<option value="">${esc(tr('Wie im Rezept ({0})',dur(b.bread_steps[0].minutes)))}</option>`+RATIOS.map((r,i)=>`<option value="${i}">${rLbl(r)} · ${esc(tr('Peak nach {0} bis {1} Std',r[1],r[2]))}</option>`).join('');ro.value=rv;
+  ro.innerHTML=`<option value="">${esc(tr('Wie im Rezept ({0})',dur(b.bread_steps[0].minutes)))}</option>`+RATIOS.map((r,i)=>`<option value="${i}">${rLbl(r)}, ${esc(tr('Peak nach {0} bis {1} Std',r[1],r[2]))}</option>`).join('');ro.value=rv;
   ro.parentElement.hidden=!/Starter füttern/.test(b.bread_steps[0].title)||+fs.value!==0;
   preview();
 }
-const localIso=t=>new Date(t-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16);
+const localIso=t=>new Date(t-new Date(t).getTimezoneOffset()*6e4).toISOString().slice(0,16);
 function modeLabels(){$('startLbl').textContent=mode==='end'?tr('Bis wann soll es fertig sein?'):tr('Wann startest du?')}
 function setMode(m){
   mode=m;$('mStart').classList.toggle('on',m==='start');$('mEnd').classList.toggle('on',m==='end');
-  $('goalL').hidden=m!=='end';modeLabels();
+  $('goal').parentElement.hidden=m!=='end';modeLabels();
   const d=new Date();if(m==='end'){ // nächster machbarer Abend um 18 Uhr
     d.setHours(18,0,0,0);d.setDate(d.getDate()+1);
     const s=setupBread();if(s){const e=milestone(s.b,$('goal').value,s.from,Date.now());while(d.getTime()<e)d.setDate(d.getDate()+1)}
     $('start').value=localIso(d)}else $('start').value=localIso(Date.now());
   preview();
 }
-$('mStart').onclick=()=>setMode('start');$('mEnd').onclick=()=>setMode('end');
-['bread','fromStep','ratio','goal','start'].forEach(id=>$(id).addEventListener('change',()=>{if(id==='bread'||id==='fromStep')fillSetup();else preview()}));
-$('start').addEventListener('input',preview);
+$('mStart').onclick=()=>{timeTouched=false;setMode('start')};$('mEnd').onclick=()=>{timeTouched=false;setMode('end')};
+$('earliest').onclick=()=>{const s=setupBread();if(!s)return;const q=3e5; // mit etwas Luft, auf 5 Minuten gerundet
+  $('start').value=localIso(Math.ceil((milestone(s.b,$('goal').value,s.from,Date.now()+9e5))/q)*q);timeTouched=true;preview()};
+let amtMode='p'; // p: nach Personen, f: nach Mehl
+function setAmt(m){amtMode=m;$('amtP').hidden=m!=='p';$('amtF').hidden=m!=='f';document.querySelectorAll('#amtSeg button').forEach(b=>b.classList.toggle('on',b.dataset.a===m));
+  if(m==='f'&&!$('flourG').value){const b=getBread($('bread').value);$('flourG').value=Math.round((+$('persons').value||4)*(b?.flour_per_person_g||60))}}
+document.querySelectorAll('#amtSeg button').forEach(b=>b.onclick=()=>setAmt(b.dataset.a));
+document.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{$('persons').value=Math.min(50,Math.max(1,(Math.round(+$('persons').value)||0)+ +b.dataset.st))});
+['bread','fromStep','ratio','goal','start'].forEach(id=>$(id).addEventListener('change',()=>{if(id==='start')timeTouched=true;if(id==='bread'||id==='fromStep'){fillSetup();if(!timeTouched)setMode(mode)}else preview()}));
+$('start').addEventListener('input',()=>{timeTouched=true;preview()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!plan&&!timeTouched)setMode(mode)}); // App lag lange im Hintergrund: Zeit auffrischen
 $('goal').value='eat';setMode('end'); // Einstieg: „Wann soll das Brot fertig sein?“
 $('makePlan').onclick=()=>{
   const s=setupBread();if(!s)return;const b=getBread($('bread').value);
-  const n=Math.round(+$('persons').value),fg=Math.round(+$('flourG').value);if(!b.raw&&!(n>=1)&&!(fg>=50))return toast(tr('Bitte die Personenzahl eingeben.'));
+  const n=Math.round(+$('persons').value),fg=amtMode==='f'?Math.round(+$('flourG').value):0;
+  if(!b.raw&&amtMode==='p'&&!(n>=1))return toast(tr('Bitte die Personenzahl eingeben.'));
+  if(!b.raw&&amtMode==='f'&&!(fg>=50&&fg<=5000))return toast(tr('Bitte eine Mehlmenge zwischen 50 und 5000 g eingeben.'));
   const rawIn=new Date($('start').value).getTime()||Date.now(),goal=$('goal').value;let raw=rawIn,note='';
   if(mode==='end'){raw=startFor(s.b,goal,s.from,rawIn);if(raw<Date.now()){raw=Date.now();note=tr('Bis dahin reicht die Zeit nicht ganz: {0} erst um {1}.',goalName(goal),hhmm(milestone(s.b,goal,s.from,raw)))}}
   const st=adj(raw);
-  plan={slug:b.slug,persons:Math.min(n||1,50),flour:fg>=50?Math.min(fg,5000):0,scale:b.raw?Math.max(.1,Math.min(20,+$('scale').value||1)):1,starts:[...Array(s.from).fill(st),st],idx:s.from,fired:[],over:s.over,temp,ratio:s.ratio,goal:mode==='end'?{type:goal,t:rawIn}:null};
-  LS.set('sb_plan',plan);render();
+  plan={slug:b.slug,bread:b,from:s.from,persons:Math.min(n||1,50),flour:fg>=50?Math.min(fg,5000):0,scale:b.raw?Math.max(.1,Math.min(20,+$('scale').value||1)):1,starts:[...Array(s.from).fill(st),st],idx:s.from,fired:[],over:s.over,temp,ratio:s.ratio,goal:mode==='end'?{type:goal,t:rawIn}:null};
+  LS.set('sb_plan',plan);timeTouched=false;$('remBox').open=!pushOn;render();scrollTo(0,0);
   if(note)toast(note);
   // Berechtigungen müssen per Tipp angefragt werden: jetzt Ton freischalten und ggf. Benachrichtigungen erfragen
   try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch{}
@@ -298,9 +346,9 @@ $('makePlan').onclick=()=>{
   if(st!==raw)toast(tr('Start auf {0} verschoben (Ruhezeit).',hhmm(st)));
 };
 $('newBake').onclick=async()=>{
-  if(!confirm(tr('Plan wirklich stoppen? Der Ablauf und alle Erinnerungen werden gelöscht.')))return;
+  if(!await ask(tr('Plan wirklich stoppen? Der Ablauf und alle Erinnerungen werden gelöscht.'),{ok:tr('Stoppen'),danger:true}))return;
   plan=null;LS.del('sb_plan');pushLast='';
-  render();toast(tr('Plan gestoppt und gelöscht.'));
+  render();setMode(mode);scrollTo(0,0);toast(tr('Plan gestoppt und gelöscht.'));
   try{const r=await navigator.serviceWorker?.ready;(await r?.getNotifications())?.forEach(n=>n.close())}catch{} // Meldungen wegräumen, ohne den Stopp zu blockieren
 };
 const hhmm=t=>{const d=new Date(t),n=new Date(),same=d.toDateString()===n.toDateString();
@@ -311,7 +359,7 @@ function schedule(b){ // projizierte Startzeiten; sh[i]: wegen Ruhezeit verschob
   const S=b.bread_steps,T=[],sh=[];
   for(let i=0;i<S.length;i++){
     if(i<plan.starts.length){T.push(plan.starts[i]);sh.push(false)}
-    else{const raw=T[i-1]+S[i-1].minutes*6e4,a=adj(raw);T.push(a);sh.push(a!==raw)}
+    else{const e=T[i-1]+S[i-1].minutes*6e4,raw=i===plan.idx+1?Math.max(e,Date.now()):e,a=adj(raw);T.push(a);sh.push(a!==raw)}
   }
   return {T,sh};
 }
@@ -334,42 +382,58 @@ function ovenHTML(o){
   const L=[tr('Ober-/Unterhitze {0}, bei Umluft etwa {1}',tStr(o.t),tStr(o.t-20)),tr('Dauer ca. {0} bis {1} Min',o.m[0],o.m[1])];
   if(o.how)L.push(tips[o.how]);
   if(o.core)L.push(tr('Fertig, wenn die Kruste kräftig braun ist und der Boden beim Klopfen hohl klingt. Innen hat das Brot dann etwa {0}.',tStr(o.core)));
-  return `<div class="oven"><b>${ICON('flame')} ${esc(tr('OFEN'))}</b>${L.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`;
+  return `<div class="oven"><b>${ICON('flame')} ${esc(tr('Ofen'))}</b>${L.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`;
 }
+let overdue=false,lateMin=0;
 function render(){
   const b=pb();
-  $('setup').hidden=!!b;$('plan').hidden=!b;
-  keepAwake();notifState();syncPush();
+  $('setup').hidden=!!b;$('plan').hidden=$('stopRow').hidden=!b;
+  keepAwake();notifState();syncPush();stateUI();
   if(!b)return;
   const flour=plan.flour||plan.persons*b.flour_per_person_g;
-  $('planTitle').textContent=b.raw?b.name+(plan.scale&&plan.scale!==1?' ×'+dec(plan.scale):''):`${td(b.name)} · ${plan.flour?fmt(plan.flour)+' '+tr('Mehl'):persons(plan.persons)}`;
+  $('planTitle').textContent=b.raw?b.name+(plan.scale&&plan.scale!==1?' ×'+dec(plan.scale):''):tr('{0} für {1}',td(b.name),plan.flour?fmt(plan.flour)+' '+tr('Mehl'):persons(plan.persons));
   $('planIngr').innerHTML=b.raw?b.raw.ingredients.map(l=>`<div><span>${esc(scaleLine(l,plan.scale||1))}</span></div>`).join(''):ingHTML(ingredients(b,flour));
   $('planFit').textContent=fit(b)||'';
-  {const g=plan.goal,ty=g?g.type:'eat',eta=milestone(b,ty,plan.idx,plan.starts[plan.idx]),late=g&&eta>g.t+5*6e4;
-    $('planEta').textContent=(g?tr('Ziel: {0} um {1}.',goalName(ty),hhmm(g.t))+' ':'')+tr('Voraussichtlich: {0} {1}.',goalName(ty),hhmm(eta))
-      +(late?' '+tr('Das ist ca. {0} später als geplant.',dur(Math.round((eta-g.t)/6e4))):'')
-      +(g&&eta<g.t-30*6e4?' '+tr('Das ist ca. {0} früher. Verlängere die Stückgare im Kühlschrank.',dur(Math.round((g.t-eta)/6e4))):'')}
-  const S=b.bread_steps,{T,sh}=schedule(b),base=getBread(plan.slug).bread_steps;let h='';const durTxt=(s,i)=>tr('Dauer: {0}',dur(s.minutes))+(base[i]&&base[i].minutes!==s.minutes?' '+tr('(Rezept: {0})',dur(base[i].minutes)):'');
-  S.forEach((s,i)=>{
-    const cls=i<plan.idx?'done':i===plan.idx?'cur':'';
-    const when=i<plan.idx?ICON('check'):(sh[i]?ICON('moon')+' ':'')+hhmm(T[i]);
-    h+=`<div class="step ${cls}"><div class="t"><span><span class="n">${i+1}</span>${esc(td(s.title))}</span><span class="when">${when}</span></div>`;
-    if(i===plan.idx){
-      const end=stepEnd(s,plan.starts[i]),late=end!==plan.starts[i]+s.minutes*6e4;
-      const ov=ovenFor(b,s);
-      h+=`<p>${esc(td(s.description))}</p>${ov?ovenHTML(ov):''}<div class="count" id="count" role="timer" aria-live="off">--:--</div><p class="muted">${esc(durTxt(s,i))}${/Falten/.test(s.title)?' · '+esc(tr('Erinnerung alle {0} Min',foldGap(s))):''}</p>${late?`<p class="muted">${ICON('moon')} ${esc(tr('Wegen der Ruhezeit erst um {0}.',hhmm(end)))}</p>`:''}<button class="btn" id="doneBtn">${esc(i===S.length-1?tr('FERTIG, GUTEN APPETIT'):tr('SCHRITT ERLEDIGT'))}</button>`;
-    }else if(i>plan.idx){const ov=ovenFor(b,s);h+=`<p class="muted" style="margin:4px 0 0">${esc(durTxt(s,i))}${ov?' · '+esc(ovenShort(ov)):''}</p>`}
-    h+='</div>';
-  });
-  $('steps').innerHTML=h;
-  const db=$('doneBtn');if(db)db.onclick=nextStep;
-  tick();
+  drawSteps(b);drawNow(b);tick();
+}
+const durTxt=(s,i)=>{const o=planBase().bread_steps[i];return tr('Dauer: {0}',dur(s.minutes))+(o&&o.minutes!==s.minutes?' '+tr('(Rezept: {0})',dur(o.minutes)):'')};
+// Ablauf und voraussichtliches Ende. Ist der aktuelle Schritt überfällig, rückt alles Weitere nach hinten.
+function drawSteps(b){
+  const S=b.bread_steps,{T,sh}=schedule(b),g=plan.goal,cur=Math.max(stepEnd(S[plan.idx],plan.starts[plan.idx]),Date.now());
+  const passed=g&&goalStop(S,g.type)<plan.idx,ty=g&&!passed?g.type:'eat',eta=milestone(b,ty,plan.idx+1,cur),cmp=g&&!passed,late=cmp&&eta>g.t+5*6e4;
+  $('planEta').textContent=(cmp?tr('Ziel: {0} um {1}.',goalName(ty),hhmm(g.t))+' ':'')+tr('Voraussichtlich: {0} {1}.',goalName(ty),hhmm(eta))
+    +(late?' '+tr('Das ist ca. {0} später als geplant.',dur(Math.round((eta-g.t)/6e4))):'')
+    +(cmp&&eta<g.t-30*6e4?' '+tr('Das ist ca. {0} früher. Verlängere die Stückgare im Kühlschrank.',dur(Math.round((g.t-eta)/6e4))):'');
+  $('steps').innerHTML=S.map((s,i)=>{
+    const done=i<plan.idx,cur=i===plan.idx,ov=ovenFor(b,s);
+    return `<li class="step${done?' done':cur?' cur':''}"${cur?' aria-current="step"':''}><span class="n">${done?ICON('check'):i+1}</span><span class="t">${esc(td(s.title))}${done?'':`<small>${esc(durTxt(s,i))}${ov&&!cur?', '+esc(ovenShort(ov)):''}</small>`}</span><span class="when">${done?'':cur?esc(tr('Jetzt')):(sh[i]?ICON('moon')+' ':'')+hhmm(T[i])}</span></li>`}).join('');
+}
+// Einmachglas: Der Teig steigt mit der Zeit bis zum Gummiring
+const JAR=`<svg class="jar" viewBox="0 0 96 132" aria-hidden="true"><defs><clipPath id="jarc"><path d="M12 30h72a5 5 0 0 1 5 5v80a12 12 0 0 1-12 12H19a12 12 0 0 1-12-12V35a5 5 0 0 1 5-5z"/></clipPath></defs>
+<g clip-path="url(#jarc)"><rect class="jg" width="96" height="132"/><g id="jarDough"><path class="jd" d="M-4 10Q20-3 48 1T100 8V140H-4z"/><circle class="jb" cx="24" cy="30" r="5"/><circle class="jb" cx="66" cy="22" r="3.5"/><circle class="jb" cx="50" cy="44" r="6"/><circle class="jb" cx="76" cy="52" r="4"/><circle class="jb" cx="30" cy="62" r="3.5"/></g></g>
+<path class="jo" d="M12 30h72a5 5 0 0 1 5 5v80a12 12 0 0 1-12 12H19a12 12 0 0 1-12-12V35a5 5 0 0 1 5-5z"/><rect class="jr" x="4" y="46" width="88" height="6" rx="2"/><path class="jl" d="M14 14h68v12H14zM20 6h56v8H20z"/></svg>`;
+function drawNow(b){
+  const S=b.bread_steps,i=plan.idx,s=S[i],end=stepEnd(s,plan.starts[i]),late=end!==plan.starts[i]+s.minutes*6e4,ov=ovenFor(b,s),nx=S[i+1];
+  overdue=end<Date.now();
+  $('now').innerHTML=`<p class="nowno">${esc(tr('Schritt {0} von {1}',i+1,S.length))}</p><h2>${esc(td(s.title))}</h2>
+<div class="jarrow">${JAR}<div class="clock"><span>${esc(overdue?tr('Fertig seit'):tr('Noch'))}</span><div class="count${overdue?' over':''}" id="count" role="timer" aria-live="off">--:--</div><span>${esc(overdue?tr('War um {0} fertig',hhmm(end)):tr('Fertig um {0}',hhmm(end)))}</span></div></div>
+<p>${esc(td(s.description))}</p>${ov?ovenHTML(ov):''}${/Falten/.test(s.title)?`<p class="muted">${esc(tr('Erinnerung alle {0} Min',foldGap(s)))}</p>`:''}${late?`<p class="muted">${ICON('moon')} ${esc(tr('Wegen der Ruhezeit erst um {0}.',hhmm(end)))}</p>`:''}
+<button class="btn main" id="doneBtn">${esc(nx?tr('Schritt erledigt'):tr('Fertig, guten Appetit'))}</button>${nx?`<p class="next">${esc(tr('Danach: {0}',td(nx.title)))}</p>`:''}${i>(plan.from||0)?`<button class="link" id="backBtn" type="button">${esc(tr('Einen Schritt zurück'))}</button>`:''}`;
+  $('doneBtn').onclick=nextStep;if($('backBtn'))$('backBtn').onclick=prevStep;
 }
 function nextStep(){
-  const b=pb(),S=b.bread_steps;
+  const b=pb();if(!b)return;const S=b.bread_steps;
   if(pet.active&&/Starter füttern/.test(S[plan.idx].title))feedPet(true); // Schritt erledigt = Starter gefüttert
-  if(plan.idx>=S.length-1){jDraft={bread:b.name,temp:plan.temp??temp,hours:Math.round((Date.now()-plan.starts[0])/36e5*2)/2};LS.set('sb_jdraft',jDraft);plan=null;LS.del('sb_plan');setTimeout(()=>openJournal(jDraft),400);if(pet.active){pet.bakes++;addXp(50);drawPet()}render();toast(pet.active?tr('Fertig! Lass es gut auskühlen. {0} bekommt +50 XP.',pet.name):tr('Fertig! Lass es gut auskühlen.'));return}
-  plan.idx++;plan.starts[plan.idx]=Date.now();LS.set('sb_plan',plan);render();
+  if(plan.idx>=S.length-1){jDraft={bread:b.name,temp:plan.temp??temp,hours:Math.round((Date.now()-plan.starts[0])/36e5*2)/2};LS.set('sb_jdraft',jDraft);plan=null;LS.del('sb_plan');setTimeout(()=>openJournal(jDraft),400);if(pet.active){pet.bakes++;addXp(50);drawPet()}render();setMode(mode);toast(pet.active?tr('Fertig! Lass es gut auskühlen. {0} bekommt +50 XP.',pet.name):tr('Fertig! Lass es gut auskühlen.'));return}
+  plan.idx++;plan.starts[plan.idx]=Date.now();LS.set('sb_plan',plan);render();if(curTab==='bake')scrollTo(0,0);
+}
+// Verklickt? Der vorige Schritt läuft mit seiner alten Startzeit weiter
+function prevStep(){
+  if(!plan||plan.idx<=(plan.from||0))return;
+  plan.starts.length=plan.idx;plan.idx--;
+  const k=plan.idx+':';plan.fired=plan.fired.filter(x=>!x.startsWith((plan.idx+1)+':')&&!x.startsWith(k));
+  events().forEach(e=>{if(e.t<=Date.now())plan.fired.push(e.k)}); // Vergangenes nicht noch einmal melden
+  LS.set('sb_plan',plan);render();
 }
 
 /* ---------- Timer & Erinnerungen ---------- */
@@ -378,7 +442,7 @@ function eventsFor(b,i,st){ // Erinnerungen eines Schritts, der um st beginnt
   const s=b.bread_steps[i],nx=b.bread_steps[i+1],E=[];
   if(/Falten/.test(s.title))for(let n=1;n<=3;n++){const t=st+n*foldGap(s)*6e4;if(adj(t)===t)E.push({k:`${i}:f${n}`,t,title:tr('Dehnen und Falten'),body:tr('Runde {0} von 4: Teig einmal dehnen und falten.',n+1)})}
   const en=stepEnd(s,st),ov=ovenFor(b,nx);
-  E.push({k:`${i}:end`,t:en,kind:'end',title:tr('{0}: fertig',td(s.title)),body:nx?tr('Weiter mit: {0}',td(nx.title))+(ov?' · '+ovenShort(ov):''):tr('Dein Brot ist durch. Gut auskühlen lassen!')});
+  E.push({k:`${i}:end`,t:en,kind:'end',title:tr('{0}: fertig',td(s.title)),body:nx?tr('Weiter mit: {0}',td(nx.title))+(ov?', '+ovenShort(ov):''):tr('Dein Brot ist durch. Gut auskühlen lassen!')});
   // Nicht bestätigt? Nachfragen statt Meldungen zu Schritten, die noch gar nicht dran sind
   [20,60].forEach((m,n)=>{const t=en+m*6e4;if(adj(t)===t)E.push({k:`${i}:n${n+1}`,t,kind:'end',title:tr('{0} ist fertig',td(s.title)),body:tr('Tippe auf „Erledigt“, dann plane ich den nächsten Schritt.')})});
   return E;
@@ -426,11 +490,17 @@ function syncPush(force){
   },600);
 }
 function tick(){
-  if(!plan)return;
-  const b=pb(),s=b.bread_steps[plan.idx],end=stepEnd(s,plan.starts[plan.idx]),left=end-Date.now(),c=$('count');
+  const b=pb();if(!b)return;
+  const s=b.bread_steps[plan.idx],st=plan.starts[plan.idx],end=stepEnd(s,st),left=end-Date.now();
+  if((left<0)!==overdue){drawNow(b);drawSteps(b)}
+  else if(left<0&&Math.floor(-left/6e4)!==lateMin){lateMin=Math.floor(-left/6e4);drawSteps(b)}
+  const c=$('count'),j=$('jarDough');
   if(c){const a=Math.abs(left)/1e3,H=Math.floor(a/3600),M=Math.floor(a%3600/60),S=Math.floor(a%60),p=n=>String(n).padStart(2,'0');
-    c.textContent=(left<0?'+':'')+(H?H+':':'')+p(M)+':'+p(S);c.style.color=left<0?'#a33':''}
-  events().forEach(e=>{if(e.t<=Date.now()&&!plan.fired.includes(e.k)){plan.fired.push(e.k);LS.set('sb_plan',plan);notify(e.title,e.body,e.kind)}});
+    c.textContent=(H?H+':':'')+p(M)+':'+p(S)}
+  if(j){const f=Math.min(1,Math.max(0,(Date.now()-st)/Math.max(1,end-st)));j.setAttribute('transform',`translate(0 ${(98-f*52).toFixed(1)})`)}
+  // War die App zu, ist evtl. mehreres fällig: nur das Neueste melden
+  const due=events().filter(e=>e.t<=Date.now()&&!plan.fired.includes(e.k)).sort((x,y)=>x.t-y.t);
+  if(due.length){plan.fired.push(...due.map(e=>e.k));LS.set('sb_plan',plan);const e=due[due.length-1];notify(e.title,e.body,e.kind)}
 }
 setInterval(tick,1000);document.addEventListener('visibilitychange',()=>!document.hidden&&tick());
 let actx;
@@ -449,16 +519,18 @@ function notifState(){
     :Notification.permission==='granted'?(pushOn?tr('Benachrichtigungen sind aktiv, auch bei geschlossener App (Push).'):tr('Benachrichtigungen sind aktiv, solange die App offen ist. Push im Hintergrund wird eingerichtet …'))
     :Notification.permission==='denied'?tr('Benachrichtigungen sind blockiert. Erlaube sie in den Browser- oder Handy-Einstellungen für diese Seite.'):tr('Noch nicht aktiviert.');
   document.querySelectorAll('[data-notif]').forEach(n=>n.textContent=txt);
+  const on='Notification' in window&&Notification.permission==='granted';
+  $('remState').textContent=on?tr('An'):tr('Aus');['notifBtn','notifBtn2'].forEach(i=>$(i).textContent=on?tr('Testen'):tr('Aktivieren'));
 }
 function notify(title,body,kind){
-  toast(`${title}: ${body}`);navigator.vibrate&&navigator.vibrate([300,150,300,150,300]);beep();
+  toast(`${title}: ${body}`,12000);navigator.vibrate&&navigator.vibrate([300,150,300,150,300]);beep();
   if('Notification' in window&&Notification.permission==='granted'){
     const o={body,icon:'icon-192.png',badge:'badge-96.png',tag:'step',renotify:true,requireInteraction:true,vibrate:[300,150,300,150,300],data:{kind:kind||null}};
     if(kind==='end')o.actions=[{action:'done',title:tr('Erledigt')}];
     navigator.serviceWorker?.ready.then(r=>r.showNotification(title,o)).catch(()=>{try{new Notification(title,o)}catch{}});
   }
 }
-let bt;function toast(m){const e=$('banner');e.textContent=m;e.hidden=false;clearTimeout(bt);bt=setTimeout(()=>e.hidden=true,12000);e.onclick=()=>e.hidden=true}
+let bt;function toast(m,ms){const e=$('banner');e.textContent=m;e.hidden=false;clearTimeout(bt);bt=setTimeout(()=>e.hidden=true,ms||Math.max(4500,m.length*75));e.onclick=()=>e.hidden=true}
 async function enableNotif(){
   if(!('Notification' in window))return toast(tr('Dieses Gerät unterstützt keine Benachrichtigungen im Browser. Auf dem iPhone zuerst „Zum Home-Bildschirm“ wählen.'));
   const p=await Notification.requestPermission();notifState();toast(p==='granted'?tr('Benachrichtigungen sind aktiv.'):tr('Benachrichtigungen wurden nicht erlaubt.'));
@@ -504,20 +576,20 @@ function drawCk(){
   const cnt=id=>ck.recipes.filter(r=>id==='all'?true:id==='none'?!r.f:r.f===id).length;
   $('ckFolders').innerHTML=[['all',tr('Alle')],...ck.folders.map(f=>[f.id,f.name]),...(ck.folders.length?[['none',tr('Ohne Ordner')]]:[])]
     .map(([id,n])=>`<button class="${ckFilter===id?'on':''}" data-f="${esc(id)}">${ICON('folder')} ${esc(n)} (${cnt(id)})</button>`).join('')+`<button data-f="+">${ICON('plus')} ${esc(tr('Ordner'))}</button>`;
-  $('ckFolders').querySelectorAll('button').forEach(b=>b.onclick=()=>{
-    if(b.dataset.f==='+'){const n=(prompt(tr('Name des neuen Ordners'))||'').trim().slice(0,24);if(!n)return;const id='f'+Date.now().toString(36);ck.folders.push({id,name:n});ckFilter=id;saveCk()}
+  $('ckFolders').querySelectorAll('button').forEach(b=>b.onclick=async()=>{
+    if(b.dataset.f==='+'){const n=(await ask(tr('Name des neuen Ordners'),{input:'',ok:tr('Anlegen')})||'').slice(0,24);if(!n)return;const id='f'+Date.now().toString(36);ck.folders.push({id,name:n});ckFilter=id;saveCk()}
     else ckFilter=b.dataset.f;
     ckOpen=-1;drawCk();
   });
   const real=ckFilter!=='all'&&ckFilter!=='none';$('ckFolderTools').hidden=!real;
   const opts=sel=>`<option value="">${esc(tr('Ohne Ordner'))}</option>`+ck.folders.map(f=>`<option value="${esc(f.id)}"${sel===f.id?' selected':''}>${esc(f.name)}</option>`).join('');
   const rows=ck.recipes.map((r,i)=>[r,i]).filter(([r])=>ckFilter==='all'||(ckFilter==='none'?!r.f:r.f===ckFilter));
-  const panel=(r,i)=>ckOpen!==i?'':`<div class="rn">${r.own?`<label>${esc(tr('Name'))}<input data-nt="${i}" maxlength="80" value="${esc(r.title)}" autocomplete="off"></label>`:''}<p class="lbl">${esc(tr('Foto'))}</p><div class="row" style="margin-bottom:12px"><button class="btn ghost ib" data-cam="${i}">${ICON('cam')} ${esc(tr('KAMERA'))}</button><button class="btn ghost ib" data-gal="${i}">${ICON('image')} ${esc(tr('GALERIE'))}</button></div><label>${esc(tr('Zutaten (eine pro Zeile)'))}<span class="micwrap"><textarea data-ni="${i}" rows="4">${esc(r.notes.ing)}</textarea><button type="button" class="mic" data-mic aria-label="${esc(tr('Diktieren'))}">${ICON('mic')}</button></span></label><label>${esc(tr('Schritte (eine pro Zeile, Zeiten wie „30 Min“ werden erkannt)'))}<span class="micwrap"><textarea data-ns="${i}" rows="6">${esc(r.notes.steps)}</textarea><button type="button" class="mic" data-mic aria-label="${esc(tr('Diktieren'))}">${ICON('mic')}</button></span></label><button class="btn" data-go="${i}">${ICON('play')} ${esc(tr('PLAN AUS NOTIZEN'))}</button></div>`;
-  $('ckList').innerHTML=rows.length?rows.map(([r,i])=>`<div class="rec"><div class="rh">${r.photo?`<img class="rthumb" alt="" data-rph="${esc(r.photo)}">`:''}<div class="rhb">${r.own?`<b class="rt">${esc(r.title)}</b>`:`<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a>`}<div class="rs">${[1,2,3,4,5].map(n=>`<button type="button" data-rate="${i}" data-n="${n}" aria-label="${esc(tr('{0} Sterne',n))}">${star((r.rating||0)>=n)}</button>`).join('')}</div></div></div><div class="ra"><select data-mv="${i}" aria-label="${esc(tr('Ordner'))}">${opts(r.f)}</select><button class="go${ckOpen===i?' on':''}" data-note="${i}">${ICON('note')} ${esc(tr('NOTIZEN'))}</button><button data-del="${i}" aria-label="${esc(tr('Entfernen'))}">${ICON('trash')}</button></div>${panel(r,i)}</div>`).join('')
+  const panel=(r,i)=>ckOpen!==i?'':`<div class="rn">${r.own?`<label>${esc(tr('Name'))}<input data-nt="${i}" maxlength="80" value="${esc(r.title)}" autocomplete="off"></label>`:''}<p class="lbl">${esc(tr('Foto'))}</p><div class="row" style="margin-bottom:12px"><button class="btn ghost ib" data-cam="${i}">${ICON('cam')} ${esc(tr('Kamera'))}</button><button class="btn ghost ib" data-gal="${i}">${ICON('image')} ${esc(tr('Galerie'))}</button></div><label>${esc(tr('Zutaten (eine pro Zeile)'))}<span class="micwrap"><textarea data-ni="${i}" rows="4">${esc(r.notes.ing)}</textarea><button type="button" class="mic" data-mic aria-label="${esc(tr('Diktieren'))}">${ICON('mic')}</button></span></label><label>${esc(tr('Schritte (eine pro Zeile, Zeiten wie „30 Min“ werden erkannt)'))}<span class="micwrap"><textarea data-ns="${i}" rows="6">${esc(r.notes.steps)}</textarea><button type="button" class="mic" data-mic aria-label="${esc(tr('Diktieren'))}">${ICON('mic')}</button></span></label><button class="btn" data-go="${i}">${ICON('play')} ${esc(tr('Plan aus Notizen'))}</button></div>`;
+  $('ckList').innerHTML=rows.length?rows.map(([r,i])=>`<div class="rec"><div class="rh">${r.photo?`<img class="rthumb" alt="" data-rph="${esc(r.photo)}">`:''}<div class="rhb">${r.own?`<b class="rt">${esc(r.title)}</b>`:`<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a>`}<div class="rs">${[1,2,3,4,5].map(n=>`<button type="button" data-rate="${i}" data-n="${n}" aria-label="${esc(tr('{0} Sterne',n))}">${star((r.rating||0)>=n)}</button>`).join('')}</div></div></div><div class="ra"><select data-mv="${i}" aria-label="${esc(tr('Ordner'))}">${opts(r.f)}</select><button class="go${ckOpen===i?' on':''}" data-note="${i}">${ICON('note')} ${esc(tr('Notizen'))}</button><button data-del="${i}" aria-label="${esc(tr('Entfernen'))}">${ICON('trash')}</button></div>${panel(r,i)}</div>`).join('')
     :`<p class="muted" style="margin:6px 0 0">${esc(ck.recipes.length?tr('In diesem Ordner ist noch nichts.'):tr('Noch keine Rezepte. Teile eines mit dieser App oder füge einen Link ein.'))}</p>`;
   const L=$('ckList');
   L.querySelectorAll('[data-mv]').forEach(s=>s.onchange=()=>{ck.recipes[+s.dataset.mv].f=s.value||null;saveCk();drawCk()});
-  L.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const rr=ck.recipes[+b.dataset.del];if(rr&&rr.own&&!confirm(tr('„{0}“ wirklich löschen?',rr.title)))return;if(rr&&rr.photo)photoDel(rr.photo).catch(()=>{});ck.recipes.splice(+b.dataset.del,1);ckOpen=-1;saveCk();syncCkBreads();drawCk();fillSelects()});
+  L.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{const rr=ck.recipes[+b.dataset.del];if(!rr||!await ask(tr('„{0}“ wirklich löschen?',rr.title),{ok:tr('Löschen'),danger:true}))return;if(rr.photo)photoDel(rr.photo).catch(()=>{});ck.recipes=ck.recipes.filter(x=>x!==rr);ckOpen=-1;saveCk();syncCkBreads();drawCk();fillSelects()});
   L.querySelectorAll('[data-note]').forEach(b=>b.onclick=()=>{ckOpen=ckOpen===+b.dataset.note?-1:+b.dataset.note;drawCk()});
   L.querySelectorAll('[data-ni]').forEach(t=>t.onchange=()=>{ck.recipes[+t.dataset.ni].notes.ing=t.value;saveCk();syncCkBreads()});
   L.querySelectorAll('[data-ns]').forEach(t=>t.onchange=()=>{ck.recipes[+t.dataset.ns].notes.steps=t.value;saveCk();syncCkBreads()});
@@ -532,14 +604,14 @@ function drawCk(){
 let rPhotoFor=-1;
 $('rPhoto').onchange=$('rCam').onchange=async e=>{const f=e.target.files[0];e.target.value='';const r=ck.recipes[rPhotoFor];if(!f||!r)return;
   try{const d=await shrink(f,900,.72),k=r.photo||('r'+Date.now().toString(36));await photoPut(k,d);r.photo=k;saveCk();drawCk();toast(tr('Foto gespeichert.'))}catch{toast(tr('Das Foto konnte nicht gespeichert werden.'))}};
-$('ckOwn').onclick=()=>{
+$('ckOwn').onclick=async()=>{
   if(ck.recipes.length>=50)return toast(tr('Es passen höchstens 50 Rezepte in die Liste.'));
-  const n=(prompt(tr('Wie heißt dein Rezept?'))||'').trim().slice(0,80);if(!n)return;
+  const n=(await ask(tr('Wie heißt dein Rezept?'),{input:'',ok:tr('Anlegen')})||'').slice(0,80);if(!n)return;
   ck.recipes.unshift({url:'own:'+Date.now().toString(36),title:n,own:true,rating:0,f:ckFilter!=='all'&&ckFilter!=='none'?ckFilter:null,notes:{ing:'',steps:''}});
   ckOpen=0;saveCk();drawCk();toast(tr('Rezept angelegt. Trag Zutaten und Schritte ein.'));
 };
-$('ckRen').onclick=()=>{const f=ck.folders.find(x=>x.id===ckFilter);if(!f)return;const n=(prompt(tr('Neuer Name'),f.name)||'').trim().slice(0,24);if(n){f.name=n;saveCk();drawCk()}};
-$('ckDelF').onclick=()=>{const f=ck.folders.find(x=>x.id===ckFilter);if(!f||!confirm(tr('Ordner „{0}“ löschen? Die Rezepte bleiben erhalten.',f.name)))return;
+$('ckRen').onclick=async()=>{const f=ck.folders.find(x=>x.id===ckFilter);if(!f)return;const n=(await ask(tr('Neuer Name'),{input:f.name,ok:tr('Speichern')})||'').slice(0,24);if(n){f.name=n;saveCk();drawCk()}};
+$('ckDelF').onclick=async()=>{const f=ck.folders.find(x=>x.id===ckFilter);if(!f||!await ask(tr('Ordner „{0}“ löschen? Die Rezepte bleiben erhalten.',f.name),{ok:tr('Löschen'),danger:true}))return;
   ck.recipes.forEach(r=>{if(r.f===f.id)r.f=null});ck.folders=ck.folders.filter(x=>x!==f);ckFilter='all';saveCk();drawCk()};
 function addFromInput(){
   const v=$('ckUrl').value.trim();if(!v)return;
@@ -590,10 +662,10 @@ function startRecipe(i){
   const r=ck.recipes[i];if(!r)return;
   if(!lines(r.notes.steps).length)return toast(tr('Schreibe zuerst mindestens einen Schritt unter „Notizen“ auf.'));
   syncCkBreads();const b=breads.find(x=>x.raw&&x.raw.url===r.url);
-  fillSelects();$('bread').value=b.slug;showInfo();fillSetup();goTab('bake');
+  fillSelects();breadTouched=true;$('bread').value=b.slug;showInfo();fillSetup();goTab('bake');
   toast(plan?tr('„{0}“ ist ausgewählt. Es läuft aber schon ein Plan: Stoppe ihn zuerst.',b.name):tr('„{0}“ ist ausgewählt. Wähle jetzt die Zeit und erstelle den Plan.',b.name));
 }
-const activeRec=()=>plan&&plan.slug.startsWith('ck-')?breads.find(b=>b.slug===plan.slug&&b.raw)||null:null;
+const activeRec=()=>{const b=planBase();return b&&b.raw?b:null};
 
 /* ---------- Coach (Gemini) ---------- */
 const devId=()=>{let d=LS.get('sb_dev',null);if(!d){d=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());LS.set('sb_dev',d)}return d};
@@ -661,7 +733,7 @@ async function geminiDirect(k,sys,hist){
 // Eigener Key: direkt an Google. Ohne Key: über den Server der App (mit Tageslimit), falls eingerichtet.
 async function askCoach(sys,hist){
   if(!LS.get('sb_cons',false)){
-    if(!confirm(tr('Deine Fragen und Fotos werden zur Beantwortung an Google (Gemini) geschickt. Schick keine Fotos von Personen oder privaten Dingen. Einverstanden?')))
+    if(!await ask(tr('Deine Fragen und Fotos werden zur Beantwortung an Google (Gemini) geschickt. Schick keine Fotos von Personen oder privaten Dingen. Einverstanden?'),{ok:tr('Einverstanden')}))
       throw Object.assign(new Error(tr('Ohne deine Zustimmung kann der Coach nicht antworten.')),{friendly:true});
     LS.set('sb_cons',true);
   }
@@ -674,13 +746,15 @@ async function askCoach(sys,hist){
   if(j.error==='not_configured'||r.status===404)throw new Error('NOKEY');
   if(!r.ok||j.error)throw coachError(String(j.error||r.status));
   return j.text||tr('(keine Antwort)');
-}async function send(){
+}
+async function send(){
+  if($('chatSend').disabled)return;
   const q=$('chatIn').value.trim();if(!q&&!pend)return;
   const img=pend;$('chatIn').value='';setPend(null);
   chat.push({r:'u',t:q,img:!!img,p:img||undefined});chat.push({r:'a',t:'…'});drawChat();$('chatSend').disabled=true;
   const b=pb(),rec=ck.recipes.slice(0,5).map(r=>r.title).join('; ');
   const sys=(LANG==='de'?'Du bist ein freundlicher, erfahrener Sauerteig-Bäcker. Antworte auf Deutsch, kurz und praktisch. Schreib wie ein normaler Mensch: keine Gedankenstriche, keine Emojis, keine Floskeln wie „Gerne!“ oder „Gute Frage!“, keine Aufzählungen, wenn zwei Sätze reichen.':'You are a friendly, experienced sourdough baker. Answer in English, briefly and practically. Write like a normal person: no dashes, no emojis, no filler like "Sure!" or "Great question!", no bullet lists when two sentences do.')
-    +(b?(LANG==='de'?` Die Person backt gerade: ${b.name} für ${plan.persons} Personen, aktueller Schritt: ${b.bread_steps[plan.idx].title}.`:` The person is baking: ${td(b.name)} for ${plan.persons} people, current step: ${td(b.bread_steps[plan.idx].title)}.`):'')
+    +(b?(LANG==='de'?` Die Person backt gerade: ${b.name} (${b.raw?'eigenes Rezept':plan.flour?plan.flour+' g Mehl':plan.persons+' Personen'}), aktueller Schritt: ${b.bread_steps[plan.idx].title}.`:` The person is baking: ${td(b.name)} (${b.raw?'own recipe':plan.flour?plan.flour+' g flour':plan.persons+' people'}), current step: ${td(b.bread_steps[plan.idx].title)}.`):'')
     +lvNote()+(pet.active?(LANG==='de'?` Ihr Starter heißt ${pet.name}.`:` Their starter is called ${pet.name}.`):'')
     +(activeRec()?(LANG==='de'?` Aktuelles eigenes Rezept: ${activeRec().name}.`:` Current own recipe: ${activeRec().name}.`):'')
     +(rec?(LANG==='de'?` Gemerkte Rezepte: ${rec}.`:` Saved recipes: ${rec}.`):'');
@@ -726,7 +800,7 @@ function drawPet(){
   if(!pet.active)return;
   const l=petLvl(),lo=(l-1)**2*25,hi=l**2*25,m=petMood(),ago=pet.fed?Date.now()-pet.fed:0,h=Math.floor(ago/36e5),d=petDays();
   $('petArt').innerHTML=petSVG();$('petName').textContent=pet.name;
-  $('petLvl').textContent=tr('Level {0} · {1} · {2} {3} alt · {4} {5} gebacken',l,tr(PTITLE[Math.min(l-1,PTITLE.length-1)]),d,d==1?tr('Tag'):tr('Tage'),pet.bakes,pet.bakes==1?tr('Brot'):tr('Brote'));
+  $('petLvl').textContent=tr('Level {0}, {1}. {2} {3} alt, {4} {5} gebacken.',l,tr(PTITLE[Math.min(l-1,PTITLE.length-1)]),d,d==1?tr('Tag'):tr('Tage'),pet.bakes,pet.bakes==1?tr('Brot'):tr('Brote'));
   if(document.activeElement!==$('pAge'))$('pAge').value=d;
   if(document.activeElement!==$('pFedH'))$('pFedH').value=pet.fed?h:'';
   $('petXp').style.width=Math.round((pet.xp-lo)/(hi-lo)*100)+'%';
@@ -742,9 +816,9 @@ function fillFeedRatio(){const e=$('feedRatio'),v=e.value||String(pet.lastRatio?
 function drawPeaks(){
   const L=pet.log||[],sp=petSpeed(),p=Math.round((sp-1)*100);
   $('peakInfo').textContent=!L.length?tr('Noch keine Peaks eingetragen. Tippe auf „Peak erreicht“, sobald dein Starter am höchsten steht.')
-    :Math.abs(p)<3?tr('Dein Starter liegt genau auf der Tabelle (aus {0} Messungen).',L.length)
-    :p<0?tr('Dein Starter ist ca. {0} % schneller als die Tabelle (aus {1} Messungen).',-p,L.length):tr('Dein Starter ist ca. {0} % langsamer als die Tabelle (aus {1} Messungen).',p,L.length);
-  $('peakList').innerHTML=L.slice(-5).reverse().map(e=>`<div><span>${rLbl(RATIOS[e.r]||RATIOS[1])} · ${tStr(e.t)}</span><b>${String(e.h).replace('.',LANG==='de'?',':'.')} ${esc(tr('Std'))}</b></div>`).join('');
+    :Math.abs(p)<3?tr('Dein Starter liegt genau auf der Tabelle (Messungen: {0}).',L.length)
+    :p<0?tr('Dein Starter ist ca. {0} % schneller als die Tabelle (Messungen: {1}).',-p,L.length):tr('Dein Starter ist ca. {0} % langsamer als die Tabelle (Messungen: {1}).',p,L.length);
+  $('peakList').innerHTML=L.slice(-5).reverse().map(e=>`<div><span>${rLbl(RATIOS[e.r]||RATIOS[1])}, ${tStr(e.t)}</span><b>${String(e.h).replace('.',LANG==='de'?',':'.')} ${esc(tr('Std'))}</b></div>`).join('');
   $('peakUndo').hidden=!L.length;
 }
 $('feedRatio').addEventListener('change',()=>{pet.lastRatio=+$('feedRatio').value;savePet()});
@@ -764,7 +838,7 @@ $('nGo').onclick=()=>{
 };
 $('pAge').addEventListener('change',()=>{pet.born=Date.now()-Math.max(0,+$('pAge').value||0)*864e5;savePet();drawPet()});
 $('pFedH').addEventListener('change',()=>{const v=$('pFedH').value;pet.fed=v===''?null:Date.now()-Math.max(0,+v)*36e5;savePet();drawPet()});
-$('petDel').onclick=()=>{if(!confirm(tr('{0} wirklich löschen? Level und Aussehen gehen verloren.',pet.name)))return;
+$('petDel').onclick=async()=>{if(!await ask(tr('{0} wirklich löschen? Level und Aussehen gehen verloren.',pet.name),{ok:tr('Löschen'),danger:true}))return;
   pet={name:'Hanz',col:1,eye:0,acc:0,xp:0,bakes:0,fed:null,born:Date.now(),active:false};savePet();$('nName').value='';drawPet();render()};
 
 /* ---------- Füttern-Guide ---------- */
@@ -773,7 +847,7 @@ function feedGuide(){
   const r=RATIOS[+$('gRatio').value],a=parseFloat($('gAsg').value);
   if(!(a>0)){$('gRes').innerHTML='';$('gTip').textContent=tr('Gib die Menge Anstellgut ein.');return}
   const x=a*r[0],row=(n,v)=>`<div><span>${esc(n)}</span><b>${fmt(v)}</b></div>`;
-  $('gRes').innerHTML=row(tr('Anstellgut (Starter)'),a)+row(tr('Wasser'),x)+row(tr('Mehl'),x)+row(tr('Gesamt'),a+2*x)+`<div><span>${esc(tr('Peak nach'))}</span><b>${r[1]} ${esc(tr('bis'))} ${r[2]} ${esc(tr('Std'))}</b></div>`+(tempFactor(temp)*petSpeed()!==1?`<div><span>${esc(tr('Dein Peak bei {0}',tStr(temp)))}</span><b>${(r[1]*tempFactor(temp)*petSpeed()).toFixed(1)} ${esc(tr('bis'))} ${(r[2]*tempFactor(temp)*petSpeed()).toFixed(1)} ${esc(tr('Std'))}</b></div>`:'');
+  $('gRes').innerHTML=row(tr('Anstellgut (Starter)'),a)+row(tr('Wasser'),x)+row(tr('Mehl'),x)+row(tr('Gesamt'),a+2*x)+`<div><span>${esc(tr('Peak nach'))}</span><b>${r[1]} ${esc(tr('bis'))} ${r[2]} ${esc(tr('Std'))}</b></div>`+(tempFactor(temp)*petSpeed()!==1?`<div><span>${esc(tr('Dein Peak bei {0}',tStr(temp)))}</span><b>${(r[1]*tempFactor(temp)*petSpeed()).toFixed(1).replace('.',LANG==='de'?',':'.')} ${esc(tr('bis'))} ${(r[2]*tempFactor(temp)*petSpeed()).toFixed(1).replace('.',LANG==='de'?',':'.')} ${esc(tr('Std'))}</b></div>`:'');
   $('gTip').textContent=tr(r[3]);
 }
 ['gRatio','gAsg'].forEach(id=>$(id).addEventListener('input',feedGuide));
@@ -804,10 +878,10 @@ async function drawJournal(){
   $('jNew').hidden=!$('jForm').hidden;
   $('jStars').innerHTML=[1,2,3,4,5].map(n=>`<button type="button" data-n="${n}" class="${jRating>=n?'on':''}" aria-label="${esc(tr('{0} Sterne',n))}">${star(true)}</button>`).join('');
   $('jStars').querySelectorAll('button').forEach(b=>b.onclick=()=>{jRating=jRating===+b.dataset.n?0:+b.dataset.n;drawJournal()});
-  $('jList').innerHTML=jr.length?jr.map(e=>`<div class="jitem" data-id="${e.id}">${e.photo?`<img alt="" data-ph="${e.id}">`:''}<div class="jb"><div class="jt">${esc(td(e.bread))}</div><div class="js">${[1,2,3,4,5].map(n=>star(e.rating>=n)).join('')}</div>${e.note?`<div class="jn">${esc(e.note)}</div>`:''}<div class="jm">${new Date(e.at).toLocaleDateString(LOCALE(),{day:'numeric',month:'short',year:'numeric'})}${e.temp?' · '+tStr(e.temp):''}${e.hours?' · '+String(e.hours).replace('.',LANG==='de'?',':'.')+' '+esc(tr('Std')):''}</div><div class="ja"><button data-edit="${e.id}">${ICON('note')} ${esc(tr('BEARBEITEN'))}</button>${e.photo?`<button data-ask="${e.id}">${ICON('chat')} ${esc(tr('COACH FRAGEN'))}</button>`:''}<button data-del="${e.id}" aria-label="${esc(tr('Entfernen'))}">${ICON('trash')}</button></div></div></div>`).join('')
+  $('jList').innerHTML=jr.length?jr.map(e=>`<div class="jitem" data-id="${e.id}">${e.photo?`<img alt="" data-ph="${e.id}">`:''}<div class="jb"><div class="jt">${esc(td(e.bread))}</div><div class="js">${[1,2,3,4,5].map(n=>star(e.rating>=n)).join('')}</div>${e.note?`<div class="jn">${esc(e.note)}</div>`:''}<div class="jm">${new Date(e.at).toLocaleDateString(LOCALE(),{day:'numeric',month:'short',year:'numeric'})}${e.temp?', '+tStr(e.temp):''}${e.hours?', '+String(e.hours).replace('.',LANG==='de'?',':'.')+' '+esc(tr('Std')):''}</div><div class="ja"><button data-edit="${e.id}">${ICON('note')} ${esc(tr('Bearbeiten'))}</button>${e.photo?`<button data-ask="${e.id}">${ICON('chat')} ${esc(tr('Coach fragen'))}</button>`:''}<button data-del="${e.id}" aria-label="${esc(tr('Entfernen'))}">${ICON('trash')}</button></div></div></div>`).join('')
     :`<p class="muted" style="margin:8px 0 0">${esc(tr('Noch keine Einträge.'))}</p>`;
   $('jList').querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{
-    if(!confirm(tr('Diesen Eintrag löschen?')))return;const id=b.dataset.del;jr=jr.filter(e=>e.id!==id);LS.set('sb_journal',jr);try{await photoDel(id)}catch{}drawJournal()});
+    if(!await ask(tr('Diesen Eintrag löschen?'),{ok:tr('Löschen'),danger:true}))return;const id=b.dataset.del;jr=jr.filter(e=>e.id!==id);LS.set('sb_journal',jr);try{await photoDel(id)}catch{}drawJournal()});
   $('jList').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openJournal(null,jr.find(x=>x.id===b.dataset.edit)));
   $('jList').querySelectorAll('[data-ask]').forEach(b=>b.onclick=async()=>{
     const e=jr.find(x=>x.id===b.dataset.ask);try{const p=await photoGet(e.id);setPend(await shrink(p));$('chatIn').value=tr('Bewerte bitte die Krume und Kruste meines Brotes ({0}) und gib mir einen Tipp.',td(e.bread));goTab('chat')}catch{toast(tr('Das Bild konnte nicht gelesen werden.'))}});
@@ -815,6 +889,7 @@ async function drawJournal(){
   $('jList').querySelectorAll('img[data-ph]').forEach(async im=>{try{im.src=await photoGet(im.dataset.ph)}catch{}});
 }
 function openJournal(d,ed){
+  if(curTab!=='jr')goTab('jr');
   jEdit=ed||null;jRating=ed?ed.rating||0:0;jPhotoData=null;$('jPrev').hidden=true;$('jNote').value=ed?ed.note||'':'';if(ed){d=ed;if(ed.photo)photoGet(ed.id).then(s=>{if(s&&jEdit===ed){$('jPrev').src=s;$('jPrev').hidden=false}}).catch(()=>{})}
   $('jBread').value=d&&d.bread?td(d.bread):'';$('jTemp').value=tShow(d&&d.temp?d.temp:temp);$('jHours').value=d&&d.hours?d.hours:'';
   $('jForm').hidden=false;drawJournal();$('jForm').scrollIntoView({behavior:'smooth',block:'center'});
@@ -826,7 +901,7 @@ $('jPhoto').onchange=$('jCam').onchange=async e=>{const f=e.target.files[0];e.ta
   try{jPhotoData=await shrink(f,900,.72);$('jPrev').src=jPhotoData;$('jPrev').hidden=false}catch{toast(tr('Das Bild konnte nicht gelesen werden.'))}};
 $('jSave').onclick=async()=>{
   const name=$('jBread').value.trim();if(!name)return toast(tr('Bitte gib dem Brot einen Namen.'));
-  const old=jEdit,e={id:old?old.id:'j'+Date.now().toString(36),at:old?old.at:Date.now(),bread:name,rating:jRating,temp:Math.round(tIn($('jTemp').value))||0,hours:Math.round((+$('jHours').value||0)*10)/10,note:$('jNote').value.trim().slice(0,600),photo:old?!!old.photo:false};
+  const old=jEdit,e={id:old?old.id:'j'+Date.now().toString(36),at:old?old.at:Date.now(),bread:name,rating:jRating,temp:$('jTemp').value===''?0:Math.round(tIn($('jTemp').value))||0,hours:Math.round((+$('jHours').value||0)*10)/10,note:$('jNote').value.trim().slice(0,600),photo:old?!!old.photo:false};
   let msg=tr('Eintrag gespeichert.');
   if(jPhotoData){try{await photoPut(e.id,jPhotoData);e.photo=true}catch{msg=tr('Das Foto konnte nicht gespeichert werden (Speicher voll oder privater Modus). Der Eintrag wurde ohne Foto gespeichert.')}}
   if(old)jr=jr.map(x=>x.id===old.id?e:x);else{jr=[e,...jr].slice(0,100);jDraft=null;LS.del('sb_jdraft')}
@@ -837,7 +912,8 @@ $('jSave').onclick=async()=>{
 /* ---------- Erfahrungsstufe, Anzeige, Einheiten, Begriffe ---------- */
 const LV_INFO={neu:'Einfache Wörter und wenige Einstellungen. Fachbegriffe werden umschrieben.',fort:'Alle Funktionen. Fachbegriffe findest du unter „Begriffe erklärt“.',pro:'Alles, dazu Bäckerprozente, Gärformel und Skalieren eigener Rezepte.'};
 function applyLevel(){document.documentElement.setAttribute('data-lvl',LEVEL||'fort')}
-function setLevel(l){LEVEL=l;LS.set('sb_level',l);applyLevel();$('onb').hidden=true;applyLang();refreshAll()}
+function setLevel(l){LEVEL=l;if(l==='neu'){$('goal').value='eat';$('fromStep').value='0';$('ratio').value=''} // ausgeblendete Felder dürfen nicht heimlich weiterwirken
+  LS.set('sb_level',l);applyLevel();$('onb').hidden=true;applyLang();refreshAll()}
 const applyBig=()=>document.documentElement.setAttribute('data-big',LS.get('sb_big',0)?'1':'0');
 const GLOSS=[
   ['Starter (Anstellgut)','Lebendige Mischung aus Mehl und Wasser mit wilden Hefen und Milchsäurebakterien. Sie lässt das Brot aufgehen und gibt den Geschmack.'],
@@ -872,7 +948,7 @@ function settingsUI2(){
   $('lvInfo').textContent=tr(LV_INFO[LEVEL||'fort']);
   $('gloss').innerHTML=GLOSS.map(([h,p])=>`<h3>${esc(tr(h))}</h3><p>${esc(tr(p))}</p>`).join('');
   $('qLbl').textContent=tr('Gärung verdoppelt ihr Tempo alle ({0})',tUnit());
-  if(document.activeElement!==$('qTen'))$('qTen').value=dec(Math.round(LS.get('sb_q',8)*(US()?1.8:1)*10)/10);
+  if(document.activeElement!==$('qTen'))$('qTen').value=Math.round(LS.get('sb_q',8)*(US()?1.8:1)*10)/10;
   $('gNote').textContent=tr('Richtwerte bei {0} bis {1}. Wie lange dein Starter wirklich braucht, hängt von Mehl, Temperatur und Aktivität ab. Über das Verhältnis steuerst du die Reifezeit.',tStr(21),tStr(22));
   tempLabels();
 }
@@ -902,7 +978,7 @@ function coachChips(){
   $('qrow').querySelectorAll('[data-q]').forEach(x=>x.onclick=()=>{if($('chatSend').disabled)return;$('chatIn').value=tr(x.dataset.q);send()});
   $('qrow').querySelectorAll('[data-t]').forEach(x=>x.onclick=()=>{
     if(x.dataset.t==='photo'){$('chatIn').value=tr('Was siehst du auf dem Foto? Was sollte ich tun?');$('imgIn').click()}
-    else if(confirm(tr('Chat wirklich leeren?'))){chat=[];LS.set('sb_chat',chat);drawChat()}
+    else ask(tr('Chat wirklich leeren?'),{ok:tr('Leeren'),danger:true}).then(y=>{if(y){chat=[];LS.set('sb_chat',chat);drawChat()}});
   });
 }
 
@@ -946,24 +1022,29 @@ function setLang(l){
 document.querySelectorAll('#langSeg button').forEach(b=>b.onclick=()=>setLang(b.dataset.l));
 document.querySelectorAll('#themeSeg button').forEach(b=>b.onclick=()=>{LS.set('sb_theme',b.dataset.th);applyTheme();settingsUI()});
 $('goKey').onclick=()=>{goTab('chat');$('keyBox').open=true};
-$('dataExp').onclick=()=>{
-  const o={};Object.keys(localStorage).filter(k=>k.startsWith('sb_')&&k!=='sb_key'&&k!=='sb_breads').forEach(k=>o[k]=LS.get(k,null));
+$('dataExp').onclick=async()=>{
+  const o={};Object.keys(localStorage).filter(k=>k.startsWith('sb_')&&k!=='sb_key'&&k!=='sb_breads'&&k!=='sb_dev').forEach(k=>o[k]=LS.get(k,null));
+  const ph={};for(const id of [...jr.filter(e=>e.photo).map(e=>e.id),...ck.recipes.map(x=>x.photo).filter(Boolean)])try{const d=await photoGet(id);if(d)ph[id]=d}catch{}
+  if(Object.keys(ph).length)o._photos=ph;
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:'application/json'}));a.download='lildough-daten.json';a.click();
 };
 $('dataImp').onclick=()=>$('dataFile').click();
 $('dataFile').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
   let o;try{o=JSON.parse(await f.text())}catch{return toast(tr('Die Datei konnte nicht gelesen werden.'))}
-  const ks=o&&typeof o==='object'&&!Array.isArray(o)?Object.keys(o).filter(k=>k.startsWith('sb_')&&k!=='sb_key'&&k!=='sb_breads'):[];
+  const ks=o&&typeof o==='object'&&!Array.isArray(o)?Object.keys(o).filter(k=>k.startsWith('sb_')&&k!=='sb_key'&&k!=='sb_breads'&&k!=='sb_dev'):[];
   if(!ks.length)return toast(tr('Das ist keine LilDough-Sicherung.'));
-  if(!confirm(tr('{0} Einträge einlesen? Gleiche Daten auf diesem Gerät werden überschrieben.',ks.length)))return;
+  if(!await ask(tr('Sicherung einlesen? Gleiche Daten auf diesem Gerät werden überschrieben.'),{ok:tr('Einlesen')}))return;
+  for(const [id,d] of Object.entries(o._photos||{}))if(/^data:image\//.test(d))try{await photoPut(id,d)}catch{}
   ks.forEach(k=>LS.set(k,o[k]));
   location.reload();
 };
 $('dataDel').onclick=async()=>{
-  if(!confirm(tr('Wirklich alles löschen? Plan, Starter, Rezepte, Chat und Einstellungen auf diesem Gerät sind dann weg.')))return;
-  try{await pushCall({action:'cancel',endpoint:pushEp||(await (await navigator.serviceWorker.ready).pushManager.getSubscription())?.endpoint})}catch{}
-  try{const s=await (await navigator.serviceWorker.ready).pushManager.getSubscription();await s?.unsubscribe()}catch{}
+  if(!await ask(tr('Wirklich alles löschen? Plan, Starter, Rezepte, Chat und Einstellungen auf diesem Gerät sind dann weg.'),{ok:tr('Alles löschen'),danger:true}))return;
+  // Push abmelden, aber nie darauf hängen bleiben (kein Service Worker, kein Netz)
+  await Promise.race([sleep(4000),(async()=>{try{
+    const sub=await (await navigator.serviceWorker.ready).pushManager.getSubscription(),ep=pushEp||sub?.endpoint;
+    if(ep)await pushCall({action:'cancel',endpoint:ep});await sub?.unsubscribe()}catch{}})()]);
   Object.keys(localStorage).filter(k=>k.startsWith('sb_')).forEach(k=>localStorage.removeItem(k));
   try{indexedDB.deleteDatabase('lildough')}catch{}
   location.reload();
@@ -972,11 +1053,11 @@ $('dataDel').onclick=async()=>{
 /* ---------- Sprache neu zeichnen ---------- */
 function syncTempUI(){tempLabels();document.querySelectorAll('.tempIn').forEach(i=>{if(document.activeElement!==i)i.value=tShow(temp)});document.querySelectorAll('.tempNote').forEach(e=>e.textContent=tempNote())}
 function refreshAll(){
-  applyLevel();settingsUI2();fillFeedRatio();syncTempUI();fillFlours();waterGuide();feedGuide();fillSelects();modeLabels();preview();
+  applyLevel();settingsUI2();quietUI();fillFeedRatio();syncTempUI();fillFlours();waterGuide();feedGuide();fillSelects();modeLabels();preview();
   render();drawPet();drawCk();drawChat();keyState();notifState();updateHints();settingsUI();drawJournal();coachChips();syncAria();
 }
 
 /* ---------- Start ---------- */
 applyLevel();applyBig();quietUI();applyTheme();fillFeedRatio();syncTempUI();fillFlours();$('wFlour').value=1;waterGuide();feedGuide();
-keyState();drawChat();drawCk();drawPet();updateHints();settingsUI();notifState();drawJournal();settingsUI2();syncAria();if(!LEVEL)$('onb').hidden=false;loadBreads();
+keyState();drawChat();drawCk();drawPet();updateHints();settingsUI();notifState();drawJournal();settingsUI2();syncAria();if(plan)$('remBox').open=!('Notification' in window&&Notification.permission==='granted');if(!LEVEL)$('onb').hidden=false;loadBreads();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});

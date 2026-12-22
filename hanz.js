@@ -41,7 +41,7 @@ let hzT;
 function hzReact(kind){
   const box=document.getElementById('petArt'),s=box&&box.querySelector('.hz');if(!s)return;
   s.classList.remove('jump');void s.getBoundingClientRect();s.classList.add('jump');
-  if(kind==='fed')for(let i=0;i<4;i++){const h=document.createElement('i');h.className='hz-heart';h.textContent='♥';
+  if(kind==='fed')for(let i=0;i<4;i++){const h=document.createElement('i');h.className='hz-heart';h.innerHTML='<svg class="ic"><use href="#i-heart"/></svg>';
     h.style.left=(35+Math.random()*30)+'%';h.style.animationDelay=(i*.12)+'s';box.appendChild(h);setTimeout(()=>h.remove(),1600)}
   const list=kind==='fed'?HZ_SAY.fed:(typeof petMood==='function'&&petMood()===0?HZ_SAY.hungry:HZ_SAY.tap);
   const say=document.getElementById('petSay');
@@ -73,7 +73,7 @@ async function tutSpeak(t){
 function tutShow(){
   const t=tr(TUT[tutI]);document.getElementById('tutT').textContent=t;
   document.getElementById('tutDots').innerHTML=TUT.map((_,i)=>`<i class="${i===tutI?'on':''}"></i>`).join('');
-  document.getElementById('tutNext').textContent=tutI===TUT.length-1?tr('LOS GEHT’S'):tr('WEITER');
+  document.getElementById('tutNext').textContent=tutI===TUT.length-1?tr('Los geht’s'):tr('Weiter');
   tutSpeak(t);
 }
 function openTut(){tutI=0;document.getElementById('tutHz').innerHTML=hanzSVG({label:'Hefe Hanz'});document.getElementById('tut').hidden=false;vUnlock(`tut/t-${LANG}-1.mp3`);tutShow()}
@@ -101,7 +101,7 @@ function vShow(){
   const im=vEl('vImg');im.hidden=false;im.onerror=()=>{im.hidden=true};im.src=`tut/${V.i+1}.jpg`; // fehlt ein Bild, bleibt nur Hanz mit Untertitel
   vEl('vSub').textContent=tr(VSC[V.i]);
   vEl('vProg').style.width=((V.i+1)/VSC.length*100)+'%';
-  vEl('vPlay').textContent=V.playing?tr('PAUSE'):(V.i===VSC.length-1&&V.done?tr('NOCHMAL'):tr('ABSPIELEN'));
+  vEl('vPlay').textContent=V.playing?tr('Pause'):(V.i===VSC.length-1&&V.done?tr('Nochmal'):tr('Abspielen'));
 }
 function hzMouth(s,on,sync){if(!s)return;s.classList.toggle('talk',!!on&&!sync);s.classList.toggle('sync',!!on&&!!sync);if(!on)s.style.removeProperty('--mo')}
 function vMouth(on,sync){hzMouth(vEl('vHz').querySelector('.hz'),on,sync)}

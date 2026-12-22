@@ -14,20 +14,21 @@
 <meta property="og:site_name" content="LilDough">
 <meta property="og:title" content="LilDough">
 <meta property="og:description" content="Brotplan mit Erinnerungen, Rechner, Coach und deinem eigenen Starter.">
-<meta property="og:url" content="https://gamekhinte.github.io/sauerteig/">
-<meta property="og:image" content="https://gamekhinte.github.io/sauerteig/icon-512.png">
+<meta property="og:url" content="https://gamekhinte.github.io/sauerteigv3/">
+<meta property="og:image" content="https://gamekhinte.github.io/sauerteigv3/icon-512.png">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
 <meta property="og:locale" content="de_DE">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="LilDough">
 <meta name="twitter:description" content="Brotplan mit Erinnerungen, Rechner, Coach und deinem eigenen Starter.">
-<meta name="twitter:image" content="https://gamekhinte.github.io/sauerteig/icon-512.png">
+<meta name="twitter:image" content="https://gamekhinte.github.io/sauerteigv3/icon-512.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script>try{var th=JSON.parse(localStorage.getItem('sb_theme'));if(th==='dark'||th==='light')document.documentElement.setAttribute('data-theme',th)}catch(e){}</script>
-<link rel="stylesheet" href="styles.css?v=34">
+<link rel="preload" href="fonts/zilla-slab-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css?v=36">
 <title>LilDough</title>
 </head>
 <body>
@@ -50,7 +51,7 @@
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 10v6M14 10v6"/></symbol>
   <symbol id="i-link" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
-  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle cx="15" cy="7" r="3"/><circle cx="9" cy="17" r="3"/></symbol>
   <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></symbol>
   <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></symbol>
   <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.2 1-3.6 2.4-4.8.3 1.6 1.1 2.6 2.1 3 0-3 .5-5.6.5-8.2z"/></symbol>
@@ -59,114 +60,72 @@
   <symbol id="i-cam" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></symbol>
   <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
   <symbol id="i-note" viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5z"/><path d="M14 3v5h5M8 13h8M8 17h6"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20S4 15 4 9.5A4 4 0 0 1 12 8a4 4 0 0 1 8 1.5C20 15 12 20 12 20z"/></symbol>
 </defs></svg>
-<header><h1>LILDOUGH</h1></header>
-<div id="banner" class="banner" role="status" aria-live="polite" hidden></div>
+<header><h1>LilDough</h1><button type="button" class="hb" data-go="set" aria-label="Optionen"><svg class="ic"><use href="#i-gear"/></svg></button></header>
 <main>
 
 <section id="tab-bake" class="tab active">
-  <div id="setup" class="card">
-    <h2>NEUES BROT</h2>
-    <div class="row" id="amountRow">
-      <label>Für wie viele Personen?
-        <input type="number" id="persons" min="1" max="50" value="4" inputmode="numeric" placeholder="z. B. 4"></label>
-      <label>oder Mehl in g
-        <input type="number" id="flourG" min="50" max="5000" inputmode="numeric" placeholder="optional"></label>
-    </div>
-    <label id="scaleL" hidden>Rezept skalieren (Faktor)
-      <input type="number" id="scale" min="0.1" max="20" step="0.1" value="1" inputmode="decimal"></label>
-    <label>Welche Brotsorte?
-      <select id="bread"><option>Lade Sorten…</option></select></label>
-    <p id="breadInfo" class="muted" style="margin-top:0"></p>
-    <p id="allergy" class="muted allergy" style="margin-top:0"></p>
+  <div id="setup">
+   <div class="card">
+    <h2>Neues Brot</h2>
+    <label class="big">Welche Brotsorte?<select id="bread"><option>Lade Sorten…</option></select></label>
+    <p id="breadInfo" class="muted"></p>
     <div id="ckMatch"></div>
-    <label><span class="tempLbl">Raumtemperatur (°C)</span><input type="number" class="tempIn" inputmode="numeric"></label>
-    <p class="muted tempNote" style="margin-top:0"></p>
-    <label data-min="fort">Wo stehst du gerade?
-      <select id="fromStep"></select></label>
-    <label data-min="fort">Starter füttern im Verhältnis
-      <select id="ratio"></select></label>
-    <div class="seg" id="modeSeg">
-      <button type="button" id="mStart" class="on">Startzeit festlegen</button>
-      <button type="button" id="mEnd">Zielzeit festlegen</button>
+    <div id="amountRow">
+      <p class="lbl">Wie viel?</p>
+      <div class="seg" id="amtSeg"><button type="button" data-a="p" class="on">Nach Personen</button><button type="button" data-a="f">Nach Mehl</button></div>
+      <div class="stepper" id="amtP"><button type="button" data-st="-1" aria-label="Weniger"><svg class="ic"><use href="#i-minus"/></svg></button><input type="number" id="persons" min="1" max="50" value="4" inputmode="numeric" aria-label="Personen"><button type="button" data-st="1" aria-label="Mehr davon"><svg class="ic"><use href="#i-plus"/></svg></button></div>
+      <label id="amtF" hidden>Mehl in g<input type="number" id="flourG" min="50" max="5000" inputmode="numeric"></label>
     </div>
-    <label id="goalL" hidden>Was soll dann fertig sein?
-      <select id="goal">
-        <option value="oven">Backbeginn im Ofen</option>
-        <option value="out">Brot kommt aus dem Ofen</option>
-        <option value="eat">Essfertig (ausgekühlt)</option>
-      </select></label>
-    <label><span id="startLbl">Wann startest du?</span>
-      <input type="datetime-local" id="start"></label>
-    <p id="planPrev" class="muted"></p>
-    <button id="makePlan" class="btn">PLAN ERSTELLEN</button>
+    <label id="scaleL" hidden>Rezept skalieren (Faktor)<input type="number" id="scale" min="0.1" max="20" step="0.1" value="1" inputmode="decimal"></label>
+    <p class="lbl">Wann?</p>
+    <div class="seg" id="modeSeg"><button type="button" id="mEnd" class="on">Zielzeit festlegen</button><button type="button" id="mStart">Startzeit festlegen</button></div>
+    <label><span id="startLbl">Wann startest du?</span><input type="datetime-local" id="start"></label>
+    <div class="result" id="planRes"><p id="planPrev" aria-live="polite"></p><button type="button" class="link" id="earliest" hidden>Frühestmögliche Zeit nehmen</button></div>
+    <button id="makePlan" class="btn main">Plan erstellen</button>
+   </div>
+   <details class="card fold" id="fineBox"><summary><span class="ft">Feineinstellungen</span><span class="fs" id="fineState"></span><svg class="ic"><use href="#i-down"/></svg></summary><div class="fb"><label><span class="tempLbl">Raumtemperatur (°C)</span><input type="number" class="tempIn" inputmode="numeric"></label>
+<p class="muted tempNote"></p>
+<label data-min="fort">Wo stehst du gerade?<select id="fromStep"></select></label>
+<label data-min="fort">Starter füttern im Verhältnis<select id="ratio"></select></label>
+<label data-min="fort">Was soll zur Zielzeit fertig sein?<select id="goal">
+<option value="oven">Backbeginn im Ofen</option><option value="out">Brot kommt aus dem Ofen</option><option value="eat">Essfertig (ausgekühlt)</option></select></label>
+<p id="doughInfo" class="muted" data-min="fort"></p></div></details>
   </div>
   <div id="plan" hidden>
-    <div class="card">
-      <h2 id="planTitle"></h2>
-      <div id="planIngr" class="ingr"></div>
-      <p id="planFit" class="muted" data-min="fort" style="margin-top:0"></p>
-      <p id="planEta" class="muted" style="margin-top:0"></p>
-      <label><span class="tempLbl">Raumtemperatur (°C)</span><input type="number" class="tempIn" inputmode="numeric"></label>
-      <p class="muted tempNote" style="margin-top:0"></p>
-      <button class="btn stop" id="newBake"><svg class="ic"><use href="#i-stop"/></svg> STOPPEN UND ALLES LÖSCHEN</button>
-    </div>
-    <div class="card">
-      <h2>ERINNERUNGEN</h2>
-      <p class="muted" data-notif></p>
-      <p class="muted">Wenn ein Schritt fertig ist, kommt eine Mitteilung, auch bei geschlossener App (Push, kann bis zu 30 Sekunden dauern). Auf dem iPhone klappt das nur, wenn die App über „Zum Home-Bildschirm“ installiert ist. Zur Sicherheit kannst du den Ablauf auch in deinen Kalender laden.</p>
-      <div class="row"><button class="btn" id="notifBtn">AKTIVIEREN</button><button class="btn ghost" id="icsBtn">IN KALENDER</button></div>
-    </div>
-    <div id="steps"></div>
+    <div class="card now" id="now"></div>
+    <details class="card fold" id="ingrBox" open><summary><span class="ft"><span id="planTitle"></span></span><span class="fs"></span><svg class="ic"><use href="#i-down"/></svg></summary><div class="fb"><div id="planIngr" class="ingr"></div><p id="planFit" class="muted" data-min="fort"></p></div></details>
+    <details class="card fold" id="remBox"><summary><span class="ft">Erinnerungen</span><span class="fs" id="remState"></span><svg class="ic"><use href="#i-down"/></svg></summary><div class="fb"><p class="muted" data-notif></p>
+<div class="row"><button class="btn" id="notifBtn">Aktivieren</button><button class="btn ghost" id="icsBtn">In Kalender</button></div>
+<p class="muted">Wenn ein Schritt fertig ist, kommt eine Mitteilung, auch bei geschlossener App. Auf dem iPhone klappt das nur, wenn die App über „Zum Home-Bildschirm“ installiert ist.</p></div></details>
+    <div class="card"><h2>Ablauf</h2><p id="planEta" class="muted"></p><ol id="steps" class="steps"></ol></div>
+    <details class="card fold" id="tempBox"><summary><span class="ft">Raumtemperatur</span><span class="fs" id="tempState"></span><svg class="ic"><use href="#i-down"/></svg></summary><div class="fb"><label><span class="tempLbl">Raumtemperatur (°C)</span><input type="number" class="tempIn" inputmode="numeric"></label>
+<p class="muted tempNote"></p></div></details>
   </div>
-  <div class="card">
-    <h2><svg class="ic"><use href="#i-moon"/></svg> RUHEZEIT</h2>
-    <label class="chk"><input type="checkbox" id="qOn">In dieser Zeit soll nichts anstehen</label>
-    <div id="qWins"></div>
-    <button class="btn ghost" id="qAdd" type="button"><svg class="ic"><use href="#i-plus"/></svg> ZEITFENSTER</button>
-    <p class="muted" style="margin-bottom:0">In der Ruhezeit startet und meldet sich nichts. Lange Gehzeiten über Nacht gehen trotzdem, der nächste Schritt beginnt dann erst, wenn die Ruhezeit vorbei ist.</p>
-  </div>
-
-  <div class="card" id="journal">
-    <h2>BACK-TAGEBUCH</h2>
-    <p class="muted" id="jInfo" style="margin-top:0"></p>
-    <button class="btn" id="jNew">NEUER EINTRAG</button>
-    <div id="jForm" hidden>
-      <label>Name des Brots<input id="jBread" maxlength="60" placeholder="z. B. Dinkelbrot" autocomplete="off"></label>
-      <p class="lbl">Bewertung</p><div class="chips stars" id="jStars"></div>
-      <div class="row">
-        <label><span class="tempLbl">Raumtemperatur (°C)</span><input type="number" id="jTemp" inputmode="numeric"></label>
-        <label>Gesamtdauer (Std)<input type="number" id="jHours" min="0" step="0.5" inputmode="decimal"></label>
-      </div>
-      <label>Notiz<span class="micwrap"><textarea id="jNote" rows="3" maxlength="600" placeholder="z. B. Krume, Kruste, Geschmack …"></textarea><button type="button" class="mic" data-mic="jNote" aria-label="Diktieren"><svg class="ic"><use href="#i-mic"/></svg></button></span></label>
-      <img id="jPrev" class="recimg" alt="" hidden>
-      <input type="file" id="jPhoto" accept="image/*" hidden>
-      <input type="file" id="jCam" accept="image/*" capture="environment" hidden>
-      <div class="row" style="margin-bottom:10px">
-        <button class="btn ghost ib" id="jCamBtn" type="button"><svg class="ic"><use href="#i-cam"/></svg> KAMERA</button>
-        <button class="btn ghost ib" id="jPhotoBtn" type="button"><svg class="ic"><use href="#i-image"/></svg> GALERIE</button>
-      </div>
-      <div class="row"><button class="btn" id="jSave" type="button">SPEICHERN</button><button class="btn ghost" id="jCancel" type="button">ABBRECHEN</button></div>
-    </div>
-    <div id="jList" class="jlist"></div>
-  </div>
+  <details class="card fold" id="quietBox"><summary><span class="ft">Ruhezeit</span><span class="fs" id="quietState"></span><svg class="ic"><use href="#i-down"/></svg></summary><div class="fb"><label class="chk"><input type="checkbox" id="qOn">In dieser Zeit soll nichts anstehen</label>
+<div id="qWins"></div>
+<button class="btn ghost" id="qAdd" type="button"><svg class="ic"><use href="#i-plus"/></svg> Zeitfenster</button>
+<p class="muted">In der Ruhezeit startet und meldet sich nichts. Lange Gehzeiten über Nacht gehen trotzdem, der nächste Schritt beginnt dann erst, wenn die Ruhezeit vorbei ist.</p></div></details>
+  <div class="card endcard" id="stopRow" hidden><button class="btn danger" id="newBake"><svg class="ic"><use href="#i-stop"/></svg> Stoppen und alles löschen</button></div>
 </section>
 
 <section id="tab-calc" class="tab">
   <div class="card">
-    <h2>RECHNER</h2>
+    <h2>Rechner</h2>
     <label>Brotsorte<select id="cBread"></select></label>
     <div class="row">
       <label>Personen<input type="number" id="cPersons" min="1" max="50" inputmode="numeric" placeholder="z. B. 4"></label>
-      <label>oder Mehl in g
-        <input type="number" id="cAmount" min="1" inputmode="decimal" placeholder="z. B. 80"></label>
+      <label>oder Mehl in g<input type="number" id="cAmount" min="1" inputmode="decimal" placeholder="z. B. 500"></label>
     </div>
     <div id="cResult" class="ingr"></div>
-    <p class="muted">Der Starter besteht je zur Hälfte aus Mehl und Wasser. Das ist unten schon eingerechnet, du musst nichts abziehen.</p>
+    <p class="muted">Der Starter besteht je zur Hälfte aus Mehl und Wasser. Das ist oben schon eingerechnet, du musst nichts abziehen.</p>
   </div>
   <div class="card" data-min="fort">
-    <h2>WASSER-GUIDE</h2>
-    <p class="muted" style="margin-top:0">Jedes Mehl nimmt unterschiedlich viel Wasser auf. Such dein Mehl aus und gib die Menge ein.</p>
+    <h2>Wasser-Guide</h2>
+    <p class="muted">Jedes Mehl nimmt unterschiedlich viel Wasser auf. Such dein Mehl aus und gib die Menge ein.</p>
     <div class="row">
       <label>Mehlsorte<select id="wFlour"></select></label>
       <label>Mehl in g<input type="number" id="wAmount" value="500" min="1" inputmode="decimal"></label>
@@ -179,24 +138,52 @@
 
 <section id="tab-more" class="tab">
   <div class="card">
-    <h2>MEHR</h2>
+    <h2>Mehr</h2>
     <div class="menu">
       <button type="button" data-go="chat"><svg class="ic"><use href="#i-chat"/></svg><b>Brot-Coach</b><span>Fragen und Foto-Check</span></button>
       <button type="button" data-go="pet"><svg class="ic"><use href="#i-jar"/></svg><b>Starter</b><span>Dein Starter, Füttern und Peak-Tagebuch</span></button>
       <button type="button" data-go="ck"><svg class="ic"><use href="#i-book"/></svg><b>Rezepte</b><span>Links, Ordner und Notizen</span></button>
+      <button type="button" data-go="jr"><svg class="ic"><use href="#i-star"/></svg><b>Back-Tagebuch</b><span>Deine Brote mit Foto und Sternen</span></button>
       <button type="button" data-go="set"><svg class="ic"><use href="#i-gear"/></svg><b>Optionen</b><span>Erfahrung, Sprache, Daten und Hilfe</span></button>
     </div>
   </div>
 </section>
 
+<section id="tab-jr" class="tab">
+  <button type="button" class="back" data-go="more"><svg class="ic"><use href="#i-back"/></svg>Mehr</button>
+  <div class="card" id="journal">
+    <h2>Back-Tagebuch</h2>
+    <p class="muted" id="jInfo"></p>
+    <button class="btn" id="jNew">Neuer Eintrag</button>
+    <div id="jForm" hidden>
+      <label>Name des Brots<input id="jBread" maxlength="60" placeholder="z. B. Dinkelbrot" autocomplete="off"></label>
+      <p class="lbl">Bewertung</p><div class="chips stars" id="jStars"></div>
+      <div class="row">
+        <label><span class="tempLbl">Raumtemperatur (°C)</span><input type="number" id="jTemp" inputmode="numeric"></label>
+        <label>Gesamtdauer (Std)<input type="number" id="jHours" min="0" step="0.5" inputmode="decimal"></label>
+      </div>
+      <label>Notiz<span class="micwrap"><textarea id="jNote" rows="3" maxlength="600" placeholder="z. B. Krume, Kruste, Geschmack …"></textarea><button type="button" class="mic" data-mic="jNote" aria-label="Diktieren"><svg class="ic"><use href="#i-mic"/></svg></button></span></label>
+      <img id="jPrev" class="recimg" alt="" hidden>
+      <input type="file" id="jPhoto" accept="image/*" hidden>
+      <input type="file" id="jCam" accept="image/*" capture="environment" hidden>
+      <div class="row">
+        <button class="btn ghost ib" id="jCamBtn" type="button"><svg class="ic"><use href="#i-cam"/></svg> Kamera</button>
+        <button class="btn ghost ib" id="jPhotoBtn" type="button"><svg class="ic"><use href="#i-image"/></svg> Galerie</button>
+      </div>
+      <div class="row"><button class="btn" id="jSave" type="button">Speichern</button><button class="btn ghost" id="jCancel" type="button">Abbrechen</button></div>
+    </div>
+    <div id="jList" class="jlist"></div>
+  </div>
+</section>
+
 <section id="tab-chat" class="tab">
-  <button type="button" class="back" data-go="more"><svg class="ic"><use href="#i-back"/></svg>MEHR</button>
+  <button type="button" class="back" data-go="more"><svg class="ic"><use href="#i-back"/></svg>Mehr</button>
   <div class="card chat">
-    <h2>BROT-COACH</h2>
+    <h2>Brot-Coach</h2>
     <details id="keyBox" class="keybox">
-      <summary><svg class="ic"><use href="#i-key"/></svg> API KEY <span id="keyState"></span></summary>
+      <summary><svg class="ic"><use href="#i-key"/></svg> API-Key <span id="keyState"></span></summary>
       <input type="password" id="keyIn" placeholder="API Key einfügen" autocomplete="off">
-      <div class="row"><button class="btn" id="keySave">SPEICHERN</button><button class="btn ghost" id="keyDel">LÖSCHEN</button></div>
+      <div class="row"><button class="btn" id="keySave">Speichern</button><button class="btn ghost" id="keyDel">Löschen</button></div>
       <p class="muted">Gibt es kostenlos auf aistudio.google.com/apikey. Der Key bleibt in diesem Browser und geht nur an Google.</p>
     </details>
     <div id="chatLog" class="log" aria-live="polite"></div>
@@ -209,36 +196,35 @@
       <button class="btn ghost sq mic" type="button" data-mic="chatIn" aria-label="Diktieren"><svg class="ic"><use href="#i-mic"/></svg></button>
       <button class="btn sq" id="chatSend" aria-label="Senden"><svg class="ic"><use href="#i-send"/></svg></button>
     </div>
-    <label class="chk" id="ttsRow" style="margin:12px 0 0"><input type="checkbox" id="ttsOn">Antworten vorlesen</label>
-    <p class="muted" style="margin:10px 0 0">Fotos werden vorher verkleinert, damit sie schnell ankommen.</p>
+    <label class="chk" id="ttsRow"><input type="checkbox" id="ttsOn">Antworten vorlesen</label>
+    <p class="muted">Fotos werden vorher verkleinert, damit sie schnell ankommen.</p>
   </div>
 </section>
 
 <section id="tab-pet" class="tab">
-  <button type="button" class="back" data-go="more"><svg class="ic"><use href="#i-back"/></svg>MEHR</button>
+  <button type="button" class="back" data-go="more"><svg class="ic"><use href="#i-back"/></svg>Mehr</button>
   <div id="petNew" class="card" hidden>
-    <h2>STARTER ANLEGEN</h2>
-    <p class="muted" style="margin-top:0">Wie heißt dein Starter, wie alt ist er und wann hast du ihn zuletzt gefüttert?</p>
+    <h2>Starter anlegen</h2>
+    <p class="muted">Wie heißt dein Starter, wie alt ist er und wann hast du ihn zuletzt gefüttert?</p>
     <label>Name<input id="nName" maxlength="16" placeholder="z. B. Hanz" autocomplete="off"></label>
     <div class="row">
       <label>Alter in Tagen<input type="number" id="nAge" min="0" value="0" inputmode="numeric"></label>
       <label>Gefüttert vor (Std)<input type="number" id="nFed" min="0" inputmode="numeric" placeholder="unbekannt"></label>
     </div>
-    <button class="btn" id="nGo" style="margin-top:12px">STARTER ANLEGEN</button>
+    <button class="btn" id="nGo">Starter anlegen</button>
   </div>
   <div id="petMain" hidden>
   <div class="card petcard">
     <div id="petArt"></div>
     <p id="petSay" class="hz-say" aria-live="polite"></p>
     <div id="petName" class="pname"></div>
-    <p id="petLvl" class="muted" style="margin:2px 0 6px"></p>
+    <p id="petLvl" class="muted"></p>
     <div class="xp"><i id="petXp"></i></div>
     <p id="petMood" class="muted"></p>
-    <button class="btn" id="petFeed">HABE GEFÜTTERT</button>
-    <p class="muted" style="margin-bottom:0">Tippe hier, nachdem du deinen echten Starter gefüttert hast. Mit regelmäßigem Füttern und gebackenen Broten steigt er im Level und bekommt neues Zubehör.</p>
+    <button class="btn" id="petFeed">Habe gefüttert</button>
+    <p class="muted">Tippe hier, nachdem du deinen echten Starter gefüttert hast. Mit regelmäßigem Füttern und gebackenen Broten steigt er im Level und bekommt neues Zubehör.</p>
   </div>
-  <div class="card">
-    <h2>ANPASSEN</h2>
+  <details class="card fold"><summary><span class="ft">Anpassen</span><span class="fs"></span><svg class="ic"><use href="#i-down"/></svg></summary><div class="fb">
     <label>Name<input id="petIn" maxlength="16" placeholder="Wie heißt dein Starter?" autocomplete="off"></label>
     <p class="lbl">Farbe</p><div class="chips" id="pCol"></div>
     <p class="lbl">Augen</p><div class="chips" id="pEye"></div>
@@ -247,23 +233,23 @@
       <label>Alter in Tagen<input type="number" id="pAge" min="0" inputmode="numeric"></label>
       <label>Gefüttert vor (Std)<input type="number" id="pFedH" min="0" inputmode="numeric" placeholder="unbekannt"></label>
     </div>
-    <button class="btn ghost" id="petDel" style="margin-top:14px">STARTER LÖSCHEN</button>
-  </div>
+    <button class="btn ghost" id="petDel">Starter löschen</button>
+  </div></details>
   <div class="card" data-min="fort">
-    <h2>PEAK-TAGEBUCH</h2>
-    <p class="muted" style="margin-top:0">Trag ein, wann du fütterst und wann dein Starter am höchsten steht. Daraus merkt sich LilDough, wie schnell er ist, und plant damit.</p>
+    <h2>Peak-Tagebuch</h2>
+    <p class="muted">Trag ein, wann du fütterst und wann dein Starter am höchsten steht. Daraus merkt sich LilDough, wie schnell er ist, und plant damit.</p>
     <div class="row">
       <label>Verhältnis beim Füttern<select id="feedRatio"></select></label>
       <label><span class="tempLbl">Raumtemperatur (°C)</span><input type="number" class="tempIn" inputmode="numeric"></label>
     </div>
-    <button class="btn" id="petPeak" style="margin-top:12px">PEAK ERREICHT</button>
+    <button class="btn" id="petPeak">Peak erreicht</button>
     <p class="muted" id="peakInfo"></p>
     <div id="peakList" class="ingr"></div>
-    <button class="btn ghost" id="peakUndo">LETZTEN EINTRAG LÖSCHEN</button>
+    <button class="btn ghost" id="peakUndo">Letzten Eintrag löschen</button>
   </div>
   </div>
   <div class="card">
-    <h2>FÜTTERN-GUIDE</h2>    <div class="row">
+    <h2>Fütter-Guide</h2>    <div class="row">
       <label>Verhältnis<select id="gRatio"></select></label>
       <label>Anstellgut (g)<input type="number" id="gAsg" value="20" min="1" inputmode="decimal"></label>
     </div>
@@ -274,119 +260,85 @@
 </section>
 
 <section id="tab-ck" class="tab">
-  <button type="button" class="back" data-go="more"><svg class="ic"><use href="#i-back"/></svg>MEHR</button>
+  <button type="button" class="back" data-go="more"><svg class="ic"><use href="#i-back"/></svg>Mehr</button>
   <div class="card">
-    <h2>MEINE REZEPTE</h2>
-    <p class="muted" style="margin-top:0" id="ckHint"></p>
+    <h2>Meine Rezepte</h2>
+    <p class="muted" id="ckHint"></p>
     <div class="row">
       <input id="ckUrl" placeholder="Rezept-Link(s) einfügen" autocomplete="off">
       <button class="btn ghost sq" id="ckPaste" aria-label="Aus Zwischenablage einfügen"><svg class="ic"><use href="#i-clip"/></svg></button>
       <button class="btn sq" id="ckAdd" aria-label="Rezept hinzufügen"><svg class="ic"><use href="#i-plus"/></svg></button>
     </div>
-    <button class="btn ghost ib" id="ckOwn" type="button" style="margin-top:12px"><svg class="ic"><use href="#i-note"/></svg> EIGENES REZEPT SCHREIBEN</button>
+    <button class="btn ghost ib" id="ckOwn" type="button"><svg class="ic"><use href="#i-note"/></svg> Eigenes Rezept schreiben</button>
     <input type="file" id="rPhoto" accept="image/*" hidden>
     <input type="file" id="rCam" accept="image/*" capture="environment" hidden>
-    <div class="chips" id="ckFolders" style="margin:14px 0 8px"></div>
-    <div class="row" id="ckFolderTools" hidden style="margin-bottom:10px">
-      <button class="btn ghost" id="ckRen">UMBENENNEN</button><button class="btn ghost" id="ckDelF">ORDNER LÖSCHEN</button>
+    <div class="chips" id="ckFolders"></div>
+    <div class="row" id="ckFolderTools" hidden>
+      <button class="btn ghost" id="ckRen">Umbenennen</button><button class="btn ghost" id="ckDelF">Ordner löschen</button>
     </div>
     <div id="ckList" class="rlist"></div>
   </div>
 </section>
 
 <section id="tab-set" class="tab">
-  <button type="button" class="back" data-go="more"><svg class="ic"><use href="#i-back"/></svg>MEHR</button>
+  <button type="button" class="back" data-go="more"><svg class="ic"><use href="#i-back"/></svg>Mehr</button>
   <div class="card">
-    <h2>ERFAHRUNG</h2>
-    <p class="muted" style="margin-top:0">Dein Niveau kannst du hier jederzeit ändern. Es bestimmt, welche Begriffe und Einstellungen du siehst. Alles, was du in den Optionen einstellst, wirkt sofort auf die ganze App.</p>
-    <div class="seg" id="lvSeg">
-      <button type="button" data-lv="neu">Neuling</button>
-      <button type="button" data-lv="fort">Fortgeschritten</button>
-      <button type="button" data-lv="pro">Profi</button>
-    </div>
-    <p class="muted" id="lvInfo" style="margin-bottom:0"></p>
-  </div>
-  <div class="card">
-    <h2>TUTORIAL</h2>
-    <p class="muted" style="margin-top:0">Hefe Hanz zeigt dir die App, als kurze Tour oder als Video mit allen Funktionen.</p>
-    <div class="row"><button class="btn ghost" id="tutAgain" type="button">KURZE TOUR</button><button class="btn" id="vidOpen" type="button">VIDEO ANSEHEN</button></div>
-  </div>
-  <div class="card">
-    <h2>SPRACHE</h2>
-    <div class="seg" id="langSeg">
-      <button type="button" data-l="de">Deutsch</button>
-      <button type="button" data-l="en">English</button>
-    </div>
-  </div>
-  <div class="card">
-    <h2>DARSTELLUNG</h2>
-    <div class="seg" id="themeSeg">
-      <button type="button" data-th="auto">Automatisch</button>
-      <button type="button" data-th="light">Hell</button>
-      <button type="button" data-th="dark">Dunkel</button>
-    </div>
-  </div>
-  <div class="card">
-    <h2>ANZEIGE</h2>
+    <h2>Allgemein</h2>
+    <p class="lbl">Erfahrung</p>
+    <div class="seg" id="lvSeg"><button type="button" data-lv="neu">Neuling</button><button type="button" data-lv="fort">Fortgeschritten</button><button type="button" data-lv="pro">Profi</button></div>
+    <p class="muted" id="lvInfo"></p>
+    <p class="lbl">Sprache</p>
+    <div class="seg" id="langSeg"><button type="button" data-l="de">Deutsch</button><button type="button" data-l="en">English</button></div>
+    <p class="lbl">Darstellung</p>
+    <div class="seg" id="themeSeg"><button type="button" data-th="auto">Automatisch</button><button type="button" data-th="light">Hell</button><button type="button" data-th="dark">Dunkel</button></div>
     <p class="lbl">Schriftgröße</p>
-    <div class="seg" id="bigSeg">
-      <button type="button" data-b="0">Normal</button>
-      <button type="button" data-b="1">Groß</button>
-    </div>
-    <p class="lbl" style="margin-top:14px">Einheiten</p>
-    <div class="seg" id="unitSeg">
-      <button type="button" data-u="metric">Metrisch (g, °C)</button>
-      <button type="button" data-u="us">US (oz, °F)</button>
+    <div class="seg" id="bigSeg"><button type="button" data-b="0">Normal</button><button type="button" data-b="1">Groß</button></div>
+    <p class="lbl">Einheiten</p>
+    <div class="seg" id="unitSeg"><button type="button" data-u="metric">Metrisch (g, °C)</button><button type="button" data-u="us">US (oz, °F)</button></div>
+    <div data-min="pro">
+      <label><span id="qLbl">Gärung verdoppelt ihr Tempo alle (°C)</span><input type="number" id="qTen" min="5" max="22" step="0.5" inputmode="decimal"></label>
+      <p class="muted">Standard sind 8 °C (etwa 14 °F). Kleiner heißt: dein Teig reagiert stärker auf Temperatur. Der Bezugswert für Rezepte bleibt 22 °C.</p>
     </div>
   </div>
-  <div class="card" data-min="pro">
-    <h2>GÄRFORMEL</h2>
-    <label><span id="qLbl">Gärung verdoppelt ihr Tempo alle (°C)</span><input type="number" id="qTen" min="5" max="12" step="0.5" inputmode="decimal"></label>
-    <p class="muted" style="margin-bottom:0">Standard sind 8 °C (etwa 14 °F). Kleiner heißt: dein Teig reagiert stärker auf Temperatur. Der Bezugswert für Rezepte bleibt 22 °C.</p>
+  <div class="card">
+    <h2>Erinnerungen</h2>
+    <p class="muted" data-notif></p>
+    <button class="btn" id="notifBtn2">Aktivieren</button>
   </div>
   <div class="card">
-    <h2>BENACHRICHTIGUNGEN</h2>
-    <p class="muted" data-notif style="margin-top:0"></p>
-    <div class="row"><button class="btn" id="notifBtn2">AKTIVIEREN</button></div>
+    <h2>Brot-Coach</h2>
+    <p class="muted" id="coachMode"></p>
+    <button class="btn ghost" id="goKey">API-Key ändern</button>
   </div>
   <div class="card">
-    <h2>BROT-COACH</h2>
-    <p class="muted" id="coachMode" style="margin-top:0"></p>
-    <button class="btn ghost" id="goKey">API-KEY ÄNDERN</button>
+    <h2>Hilfe</h2>
+    <p class="muted">Hefe Hanz zeigt dir die App, als kurze Tour oder als Video mit allen Funktionen.</p>
+    <div class="row"><button class="btn ghost" id="tutAgain" type="button">Kurze Tour</button><button class="btn" id="vidOpen" type="button">Video ansehen</button></div>
+    <details class="fold in"><summary><span class="ft">Hilfe bei Problemen</span><span class="fs"></span><svg class="ic"><use href="#i-down"/></svg></summary><div class="fb"><div class="legal" id="helpBox"></div></div></details>
+    <details class="fold in"><summary><span class="ft">Begriffe erklärt</span><span class="fs"></span><svg class="ic"><use href="#i-down"/></svg></summary><div class="fb"><div class="legal" id="gloss"></div></div></details>
   </div>
   <div class="card">
-    <h2>MEINE DATEN</h2>
-    <p class="muted" style="margin-top:0">Alles liegt nur auf diesem Gerät. Mit Exportieren sicherst du es als Datei.</p>
-    <div class="row"><button class="btn ghost" id="dataExp">EXPORTIEREN</button><button class="btn ghost" id="dataImp">IMPORTIEREN</button></div>
+    <h2>Daten und Datenschutz</h2>
+    <p class="muted">Alles liegt nur auf diesem Gerät. Mit Exportieren sicherst du es samt Fotos als Datei.</p>
+    <div class="row"><button class="btn ghost" id="dataExp">Exportieren</button><button class="btn ghost" id="dataImp">Importieren</button></div>
     <input type="file" id="dataFile" accept="application/json,.json" hidden>
-    <button class="btn stop" id="dataDel" style="margin-top:10px">ALLES LÖSCHEN</button>
-  </div>
-  <div class="card">
-    <details class="legalbox"><summary>HILFE BEI PROBLEMEN</summary>
-      <div class="legal" id="helpBox"></div>
-    </details>
-  </div>
-  <div class="card">
-    <details class="legalbox"><summary>BEGRIFFE ERKLÄRT</summary>
-      <div class="legal" id="gloss"></div>
-    </details>
-  </div>
-  <div class="card">
-    <details class="legalbox"><summary>DATENSCHUTZ</summary>
-      <div class="legal" id="legal"></div>
-    </details>
+    <details class="fold in"><summary><span class="ft">Datenschutz</span><span class="fs"></span><svg class="ic"><use href="#i-down"/></svg></summary><div class="fb"><div class="legal" id="legal"></div></div></details>
     <div class="legal" id="impr"></div>
-    <p class="muted" style="margin:12px 0 0" id="ver">LilDough</p>
+    <button class="btn danger" id="dataDel">Alles löschen</button>
+    <p class="muted" id="ver">LilDough</p>
   </div>
 </section>
 
 </main>
+<div id="banner" class="banner" role="status" aria-live="polite" hidden></div>
 <nav>
-  <span id="navInd"></span>
-  <button data-tab="bake" class="on"><svg class="ic"><use href="#i-bread"/></svg>BACKEN</button>
-  <button data-tab="calc"><svg class="ic"><use href="#i-calc"/></svg>RECHNER</button>
-  <button data-tab="more"><svg class="ic"><use href="#i-more"/></svg>MEHR</button>
+  <button data-tab="bake" class="on"><svg class="ic"><use href="#i-bread"/></svg>Backen</button>
+  <button data-tab="calc"><svg class="ic"><use href="#i-calc"/></svg>Rechner</button>
+  <button data-tab="more"><svg class="ic"><use href="#i-more"/></svg>Mehr</button>
 </nav>
+<div id="ask" class="onb" role="alertdialog" aria-modal="true" aria-labelledby="askT" hidden>
+  <form class="onbc askc"><p id="askT"></p><input id="askIn" maxlength="80" autocomplete="off" aria-labelledby="askT"><div class="row"><button class="btn ghost" id="askNo" type="button">Abbrechen</button><button class="btn" id="askOk" type="submit">OK</button></div></form>
+</div>
 <div id="onb" class="onb" role="dialog" aria-modal="true" aria-labelledby="onbT" hidden>
   <div class="onbc">
     <div class="seg" id="onbLang"><button type="button" data-l="de">Deutsch</button><button type="button" data-l="en">English</button></div>
@@ -402,7 +354,7 @@
     <div id="tutHz" class="tuthz"></div>
     <p id="tutT" class="bubble" aria-live="polite"></p>
     <div id="tutDots" class="dots"></div>
-    <div class="row"><button class="btn ghost" id="tutSkip" type="button">ÜBERSPRINGEN</button><button class="btn" id="tutNext" type="button">WEITER</button></div>
+    <div class="row"><button class="btn ghost" id="tutSkip" type="button">Überspringen</button><button class="btn" id="tutNext" type="button">Weiter</button></div>
   </div>
 </div>
 <div id="vid" class="onb" role="dialog" aria-modal="true" aria-label="Video-Tutorial" hidden>
@@ -412,16 +364,16 @@
     <div class="vbar"><i id="vProg"></i></div>
     <div class="row">
       <button class="btn ghost sq" id="vPrev" type="button" aria-label="Zurück"><svg class="ic"><use href="#i-back"/></svg></button>
-      <button class="btn" id="vPlay" type="button">ABSPIELEN</button>
+      <button class="btn" id="vPlay" type="button">Abspielen</button>
       <button class="btn ghost sq" id="vNext" type="button" aria-label="Weiter"><svg class="ic flip"><use href="#i-back"/></svg></button>
       <button class="btn ghost sq" id="vClose" type="button" aria-label="Schließen"><svg class="ic"><use href="#i-x"/></svg></button>
     </div>
   </div>
 </div>
-<script src="i18n.js?v=34"></script>
-<script src="extra-breads.js?v=34"></script>
-<script src="hanz.js?v=34"></script>
-<script src="app.js?v=34"></script>
-<script src="voice.js?v=34"></script>
+<script src="i18n.js?v=36"></script>
+<script src="extra-breads.js?v=36"></script>
+<script src="hanz.js?v=36"></script>
+<script src="app.js?v=36"></script>
+<script src="voice.js?v=36"></script>
 </body>
 </html>

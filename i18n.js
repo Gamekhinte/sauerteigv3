@@ -33,42 +33,42 @@ function applyLang(){
 
 const EN={
 /* --- Seite (statisch) --- */
-'RUHEZEIT':'QUIET TIME','In dieser Zeit soll nichts anstehen':'Nothing should be due during this time','Von':'From','Bis':'To',
+'Ruhezeit':'Quiet time','In dieser Zeit soll nichts anstehen':'Nothing should be due during this time','Von':'From','Bis':'To',
 'In der Ruhezeit startet und meldet sich nichts. Lange Gehzeiten über Nacht gehen trotzdem, der nächste Schritt beginnt dann erst, wenn die Ruhezeit vorbei ist.':'Nothing starts or pings you during quiet time. Long rests overnight still work, the next step just begins once quiet time is over.',
-'NEUES BROT':'NEW BREAD','Für wie viele Personen?':'For how many people?','Welche Brotsorte?':'Which bread?','Lade Sorten…':'Loading breads…',
+'Neues Brot':'New bread','Für wie viele Personen?':'For how many people?','Welche Brotsorte?':'Which bread?','Lade Sorten…':'Loading breads…',
 'Wo stehst du gerade?':'Where are you right now?','Starter füttern im Verhältnis':'Feed the starter at ratio',
 'Startzeit festlegen':'Set start time','Zielzeit festlegen':'Set finish time','Was soll dann fertig sein?':'What should be ready then?',
 'Backbeginn im Ofen':'Oven start','Essfertig':'Ready to eat','Brot kommt aus dem Ofen':'Bread comes out of the oven','Essfertig (ausgekühlt)':'Ready to eat (cooled)',
-'Wann startest du?':'When do you start?','PLAN ERSTELLEN':'CREATE PLAN','STOPPEN UND ALLES LÖSCHEN':'STOP AND DELETE EVERYTHING',
-'ERINNERUNGEN':'REMINDERS',
+'Wann startest du?':'When do you start?','Plan erstellen':'Create plan','Stoppen und alles löschen':'Stop and delete everything',
+'Erinnerungen':'Reminders',
 'Wenn ein Schritt fertig ist, kommt eine Mitteilung, auch bei geschlossener App (Push, kann bis zu 30 Sekunden dauern). Auf dem iPhone klappt das nur, wenn die App über „Zum Home-Bildschirm“ installiert ist. Zur Sicherheit kannst du den Ablauf auch in deinen Kalender laden.':'You get a notification when a step is done, even if the app is closed (push, can take up to 30 seconds). On iPhone this only works if the app is installed via Add to Home Screen. For safety you can also add the schedule to your calendar.',
-'AKTIVIEREN':'ENABLE','IN KALENDER':'TO CALENDAR','RECHNER':'CALC','Brotsorte':'Bread','Personen':'People','oder Mehl in g':'or flour in g',
+'Aktivieren':'Turn on','In Kalender':'To calendar','Rechner':'Calculator','Brotsorte':'Bread','Personen':'People','oder Mehl in g':'or flour in g',
 'Der Starter besteht je zur Hälfte aus Mehl und Wasser. Das ist unten schon eingerechnet, du musst nichts abziehen.':'The starter is half flour, half water. That is already counted below, you do not need to subtract anything.',
-'WASSER-GUIDE':'WATER GUIDE','Jedes Mehl nimmt unterschiedlich viel Wasser auf. Such dein Mehl aus und gib die Menge ein.':'Every flour absorbs a different amount of water. Pick your flour and enter the amount.',
+'Wasser-Guide':'Water guide','Jedes Mehl nimmt unterschiedlich viel Wasser auf. Such dein Mehl aus und gib die Menge ein.':'Every flour absorbs a different amount of water. Pick your flour and enter the amount.',
 'Mehlsorte':'Flour type','Mehl in g':'Flour in g',
 'Das sind nur Richtwerte, je nach Mehl und Quellzeit kann es abweichen. Lass beim ersten Mischen 20 bis 30 g Wasser weg und gib sie dazu, wenn der Teig sie braucht.':'These are only rough values, it can vary with the flour and soaking time. Leave out 20 to 30 g of water at first and add it if the dough needs it.',
-'BROT-COACH (GEMINI)':'BREAD COACH (GEMINI)','API KEY':'API KEY','SPEICHERN':'SAVE','LÖSCHEN':'DELETE',
+'BROT-COACH (GEMINI)':'BREAD COACH (GEMINI)','API-Key':'API key','Speichern':'Save','Löschen':'Delete',
 'Gibt es kostenlos auf aistudio.google.com/apikey. Der Key bleibt in diesem Browser und geht nur an Google.':'Free at aistudio.google.com/apikey. The key stays in this browser and only goes to Google.',
 'Fotos werden vorher auf 384 px verkleinert und nur einmal mitgeschickt, das spart Tokens.':'Photos are shrunk to 384 px first and only sent once, which saves tokens.',
-'STARTER ANLEGEN':'CREATE STARTER','Wie heißt dein Starter, wie alt ist er und wann hast du ihn zuletzt gefüttert?':'What is your starter called, how old is it and when did you last feed it?',
-'Name':'Name','Alter in Tagen':'Age in days','Gefüttert vor (Std)':'Fed (hours ago)','HABE GEFÜTTERT':'I FED IT',
+'Starter anlegen':'Create starter','Wie heißt dein Starter, wie alt ist er und wann hast du ihn zuletzt gefüttert?':'What is your starter called, how old is it and when did you last feed it?',
+'Name':'Name','Alter in Tagen':'Age in days','Gefüttert vor (Std)':'Fed (hours ago)','Habe gefüttert':'I fed it',
 'Tippe hier, nachdem du deinen echten Starter gefüttert hast. Mit regelmäßigem Füttern und gebackenen Broten steigt er im Level und bekommt neues Zubehör.':'Tap here after you fed your real starter. Regular feeding and baked breads level it up and unlock new accessories.',
-'ANPASSEN':'CUSTOMIZE','Farbe':'Color','Augen':'Eyes','Zubehör':'Accessory','STARTER LÖSCHEN':'DELETE STARTER',
-'FÜTTERN-GUIDE':'FEEDING GUIDE','Verhältnis':'Ratio','Anstellgut (g)':'Starter (g)',
+'Anpassen':'Customize','Farbe':'Color','Augen':'Eyes','Zubehör':'Accessory','Starter löschen':'Delete starter',
+'Fütter-Guide':'Feeding guide','Verhältnis':'Ratio','Anstellgut (g)':'Starter (g)',
 'Richtwerte bei 21 bis 22 °C. Wie lange dein Starter wirklich braucht, hängt von Mehl, Temperatur und Aktivität ab. Über das Verhältnis steuerst du die Reifezeit.':'Rough values at 21 to 22 °C. How long your starter really takes depends on flour, temperature and activity. The ratio lets you steer the ripening time.',
-'MEINE REZEPTE':'MY RECIPES','UMBENENNEN':'RENAME','ORDNER LÖSCHEN':'DELETE FOLDER',
-'SPRACHE':'LANGUAGE','Deutsch':'Deutsch','English':'English','DARSTELLUNG':'APPEARANCE','Automatisch':'Automatic','Hell':'Light','Dunkel':'Dark',
-'BENACHRICHTIGUNGEN':'NOTIFICATIONS','BROT-COACH':'BREAD COACH','API-KEY ÄNDERN':'CHANGE API KEY','MEINE DATEN':'MY DATA',
+'Meine Rezepte':'My recipes','Umbenennen':'Rename','Ordner löschen':'Delete folder',
+'Sprache':'Language','Deutsch':'Deutsch','English':'English','Darstellung':'Appearance','Automatisch':'Automatic','Hell':'Light','Dunkel':'Dark',
+'Benachrichtigungen':'Notifications','Brot-Coach':'Bread coach','API-Key ändern':'Change API key','Meine Daten':'My data',
 'Alles liegt nur auf diesem Gerät. Der API-Key ist nicht im Export enthalten.':'Everything is stored only on this device. The API key is not part of the export.',
-'EXPORTIEREN':'EXPORT','ALLES LÖSCHEN':'DELETE EVERYTHING','DATENSCHUTZ':'PRIVACY',
-'BACKEN':'BAKE','COACH':'COACH','STARTER':'STARTER','REZEPTE':'RECIPES','OPTIONEN':'SETTINGS',
+'Exportieren':'Export','Alles löschen':'Delete everything','Datenschutz':'Privacy',
+'Backen':'Bake','COACH':'COACH','STARTER':'STARTER','REZEPTE':'RECIPES','OPTIONEN':'SETTINGS',
 'z. B. 4':'e.g. 4','z. B. 80':'e.g. 80','API Key einfügen':'Paste API key','Foto':'Photo','Foto entfernen':'Remove photo','Foto anhängen':'Attach photo',
 'Frag etwas zu deinem Teig…':'Ask something about your dough…','Senden':'Send','z. B. Blubb':'e.g. Bubbles','unbekannt':'unknown',
 'Wie heißt dein Starter?':'What is your starter called?','Rezept-Link(s) einfügen':'Paste recipe link(s)','Aus Zwischenablage einfügen':'Paste from clipboard','Rezept hinzufügen':'Add recipe',
 /* --- Meldungen und dynamische Texte --- */
 'Brotsorten konnten nicht geladen werden. Bitte Internet prüfen.':'Breads could not be loaded. Please check your internet.',
 'passt zu deinen Rezepten':'matches your recipes','Meine Rezepte':'My recipes',
-'Eigenes Rezept · {0} Schritte. Die Dauer der Schritte wurde aus deinem Text abgelesen und kann abweichen.':'Own recipe · {0} steps. Step durations were read from your text and may be off.',
+'Eigenes Rezept, {0} Schritte. Die Dauer der Schritte wurde aus deinem Text abgelesen und kann abweichen.':'Own recipe, {0} steps. Step durations were read from your text and may be off.',
 'Das Rezept braucht ca. {0} g Starter. Füttere dafür z. B. {1} g Anstellgut mit {2} Wasser und {3} Mehl ({4}).':'The recipe needs about {0} g of starter. For that, feed e.g. {1} g starter with {2} water and {3} flour ({4}).',
 '{0}. Teig: {1}% Wasser, {2}% Starter, {3}% Salz (bezogen auf das Mehl).':'{0}. Dough: {1}% water, {2}% starter, {3}% salt (relative to the flour).',
 'Aus deinen Rezepten:':'From your recipes:','Starter {0} (aktiv)':'Starter {0} (active)','Person':'person','Personen':'people',
@@ -91,7 +91,7 @@ const EN={
 'Das ist ca. {0} später als geplant.':'That is about {0} later than planned.',
 'Das ist ca. {0} früher. Verlängere die Stückgare im Kühlschrank.':'That is about {0} earlier. Extend the final proof in the fridge.',
 'Dauer: {0}':'Duration: {0}','Erinnerung alle 30 Min':'Reminder every 30 min','Wegen der Ruhezeit erst um {0}.':'Only at {0} because of the quiet time.',
-'FERTIG, GUTEN APPETIT':'DONE, ENJOY','SCHRITT ERLEDIGT':'STEP DONE',
+'Fertig, guten Appetit':'Done, enjoy','Schritt erledigt':'Step done',
 'Fertig! Lass es gut auskühlen. {0} bekommt +50 XP.':'Done! Let it cool well. {0} gets +50 XP.','Fertig! Lass es gut auskühlen.':'Done! Let it cool well.',
 'Dehnen und Falten':'Stretch and fold','Runde {0} von 4: Teig einmal dehnen und falten.':'Round {0} of 4: stretch and fold the dough once.',
 '{0}: fertig':'{0}: done','Weiter mit: {0}':'Next: {0}','Dein Brot ist durch. Gut auskühlen lassen!':'Your bread is done. Let it cool well!',
@@ -105,7 +105,7 @@ const EN={
 'Test':'Test','So melde ich mich, wenn ein Schritt ansteht.':'This is how I will notify you when a step is due.',
 'Alle':'All','Ohne Ordner':'No folder','Ordner':'Folder','Name des neuen Ordners':'Name of the new folder',
 'Zutaten (eine pro Zeile)':'Ingredients (one per line)','Schritte (eine pro Zeile, Zeiten wie „30 Min“ werden erkannt)':'Steps (one per line, times like “30 min” are recognized)',
-'PLAN AUS NOTIZEN':'PLAN FROM NOTES','NOTIZEN':'NOTES','Entfernen':'Remove',
+'Plan aus Notizen':'Plan from notes','Notizen':'Notes','Entfernen':'Remove',
 'In diesem Ordner ist noch nichts.':'This folder is empty.','Noch keine Rezepte. Teile eines mit dieser App oder füge einen Link ein.':'No recipes yet. Share one to this app or paste a link.',
 'Neuer Name':'New name','Ordner „{0}“ löschen? Die Rezepte bleiben erhalten.':'Delete folder “{0}”? The recipes are kept.',
 '1 Rezept hinzugefügt.':'1 recipe added.','{0} Rezepte hinzugefügt.':'{0} recipes added.','Bitte einen gültigen Link einfügen.':'Please paste a valid link.','Schon in der Liste.':'Already in the list.',
@@ -213,9 +213,9 @@ const EN_DATA={
 'Kurz auf einem Gitter auskühlen lassen und lauwarm genießen.':'Briefly cool on a rack and enjoy lukewarm.'
 };
 Object.assign(EN,{
-'Raumtemperatur (°C)':'Room temperature (°C)','PEAK-TAGEBUCH':'PEAK LOG',
+'Raumtemperatur (°C)':'Room temperature (°C)','Peak-Tagebuch':'Peak log',
 'Trag ein, wann du fütterst und wann dein Starter am höchsten steht. Daraus merkt sich LilDough, wie schnell er ist, und plant damit.':'Log when you feed and when your starter peaks. LilDough remembers how fast it is and plans with that.',
-'Verhältnis beim Füttern':'Ratio when feeding','PEAK ERREICHT':'PEAK REACHED','LETZTEN EINTRAG LÖSCHEN':'DELETE LAST ENTRY',
+'Verhältnis beim Füttern':'Ratio when feeding','Peak erreicht':'Peak reached','Letzten Eintrag löschen':'Delete last entry',
 'Wie im Rezept (gilt für ca. {0}).':'Same as in the recipe (valid for about {0}).',
 'Bei {0} dauern die Gehzeiten etwa {1} % länger als im Rezept.':'At {0} the rising times take about {1} % longer than in the recipe.',
 'Bei {0} dauern die Gehzeiten etwa {1} % kürzer als im Rezept.':'At {0} the rising times take about {1} % less than in the recipe.',
@@ -223,18 +223,18 @@ Object.assign(EN,{
 'Trag zuerst ein, wann du gefüttert hast.':'First log when you fed.','Für diese Fütterung ist der Peak schon eingetragen.':'The peak for this feeding is already logged.',
 'Die Fütterung ist {0} Std her. Trag sie zuerst neu ein.':'The feeding was {0} h ago. Please log it again first.','Peak nach {0} Std gespeichert.':'Peak after {0} h saved.',
 'Noch keine Peaks eingetragen. Tippe auf „Peak erreicht“, sobald dein Starter am höchsten steht.':'No peaks logged yet. Tap Peak reached as soon as your starter is at its highest.',
-'Dein Starter liegt genau auf der Tabelle (aus {0} Messungen).':'Your starter matches the table exactly (from {0} measurements).',
-'Dein Starter ist ca. {0} % schneller als die Tabelle (aus {1} Messungen).':'Your starter is about {0} % faster than the table (from {1} measurements).',
-'Dein Starter ist ca. {0} % langsamer als die Tabelle (aus {1} Messungen).':'Your starter is about {0} % slower than the table (from {1} measurements).',
+'Dein Starter liegt genau auf der Tabelle (Messungen: {0}).':'Your starter matches the table exactly (measurements: {0}).',
+'Dein Starter ist ca. {0} % schneller als die Tabelle (Messungen: {1}).':'Your starter is about {0} % faster than the table (measurements: {1}).',
+'Dein Starter ist ca. {0} % langsamer als die Tabelle (Messungen: {1}).':'Your starter is about {0} % slower than the table (measurements: {1}).',
 'Dein Peak bei {0}':'Your peak at {0}'
 });
 Object.assign(EN,{
-'BACK-TAGEBUCH':'BAKING JOURNAL','NEUER EINTRAG':'NEW ENTRY','Name des Brots':'Name of the bread','z. B. Dinkelbrot':'e.g. spelt bread','Bewertung':'Rating','Gesamtdauer (Std)':'Total time (h)','Notiz':'Note',
-'z. B. Krume, Kruste, Geschmack …':'e.g. crumb, crust, taste …','FOTO':'PHOTO','ABBRECHEN':'CANCEL',
+'Back-Tagebuch':'Baking journal','Neuer Eintrag':'New entry','Name des Brots':'Name of the bread','z. B. Dinkelbrot':'e.g. spelt bread','Bewertung':'Rating','Gesamtdauer (Std)':'Total time (h)','Notiz':'Note',
+'z. B. Krume, Kruste, Geschmack …':'e.g. crumb, crust, taste …','FOTO':'PHOTO','Abbrechen':'Cancel',
 'Hier sammelst du deine Brote mit Foto, Bewertung und Notiz. Ab 3 bewerteten Broten siehst du, was bei dir am besten klappt.':'Collect your breads here with photo, rating and note. After 3 rated breads you can see what works best for you.',
 'Noch kein Brot mit 4 oder 5 Sternen (Schnitt {0}). Trag auch die Temperatur ein, dann sieht man bald, was bei dir funktioniert.':'No bread with 4 or 5 stars yet (average {0}). Log the temperature too, then it will soon show what works for you.',
 'Deine besten Brote ({0}, ab 4 Sternen) entstanden im Schnitt{1}. Durchschnitt aller Brote: {2} Sterne.':'Your best breads ({0}, 4 stars and up) were made on average{1}. Average of all breads: {2} stars.',
-'und':'and','bei {0}':'at {0}','nach {0} Std Gesamtzeit':'after {0} h total time','{0} Sterne':'{0} stars','COACH FRAGEN':'ASK COACH','Noch keine Einträge.':'No entries yet.','Diesen Eintrag löschen?':'Delete this entry?',
+'und':'and','bei {0}':'at {0}','nach {0} Std Gesamtzeit':'after {0} h total time','{0} Sterne':'{0} stars','Coach fragen':'Ask coach','Noch keine Einträge.':'No entries yet.','Diesen Eintrag löschen?':'Delete this entry?',
 'Bewerte bitte die Krume und Kruste meines Brotes ({0}) und gib mir einen Tipp.':'Please rate the crumb and crust of my bread ({0}) and give me a tip.',
 'Bitte gib dem Brot einen Namen.':'Please give the bread a name.','Eintrag gespeichert.':'Entry saved.',
 'Das Foto konnte nicht gespeichert werden (Speicher voll oder privater Modus). Der Eintrag wurde ohne Foto gespeichert.':'The photo could not be saved (storage full or private mode). The entry was saved without a photo.'
@@ -246,15 +246,15 @@ Object.assign(EN,{
 'Google hat den API-Key abgelehnt. Prüfe ihn oben unter „API Key“.':'Google rejected the API key. Check it above under API Key.'
 });
 Object.assign(EN,{
-'ERFAHRUNG':'EXPERIENCE','Neuling':'Beginner','Fortgeschritten':'Intermediate','Profi':'Pro','ANZEIGE':'DISPLAY','Schriftgröße':'Text size','Normal':'Normal','Groß':'Large','Einheiten':'Units',
-'Metrisch (g, °C)':'Metric (g, °C)','US (oz, °F)':'US (oz, °F)','GÄRFORMEL':'FERMENTATION FORMULA','BEGRIFFE ERKLÄRT':'TERMS EXPLAINED',
+'Erfahrung':'Experience','Neuling':'Beginner','Fortgeschritten':'Intermediate','Profi':'Pro','Anzeige':'Display','Schriftgröße':'Text size','Normal':'Normal','Groß':'Large','Einheiten':'Units',
+'Metrisch (g, °C)':'Metric (g, °C)','US (oz, °F)':'US (oz, °F)','Gärformel':'Fermentation formula','Begriffe erklärt':'Terms explained',
 'Standard sind 8 °C (etwa 14 °F). Kleiner heißt: dein Teig reagiert stärker auf Temperatur. Der Bezugswert für Rezepte bleibt 22 °C.':'Default is 8 °C (about 14 °F). Smaller means your dough reacts more strongly to temperature. The reference for recipes stays 22 °C.',
 'Wie gut kennst du dich mit Sauerteig aus?':'How well do you know sourdough?',
 'Danach richten sich Begriffe und Einstellungen. Du kannst das später in den Optionen ändern.':'Terms and settings follow from this. You can change it later in Settings.',
 'Ich fange gerade an. Bitte einfache Wörter und wenige Einstellungen.':'I am just starting. Please use simple words and few settings.',
 'Ich habe schon ein paar Brote gebacken und kenne die Grundbegriffe.':'I have baked a few loaves and know the basic terms.',
 'Ich kenne die Fachbegriffe und will volle Kontrolle, auch Bäckerprozente.':'I know the technical terms and want full control, including baker percentages.',
-'ZEITFENSTER':'TIME WINDOW','optional':'optional','Rezept skalieren (Faktor)':'Scale recipe (factor)','Raumtemperatur':'Room temperature','Gärung verdoppelt ihr Tempo alle ({0})':'Fermentation doubles its speed every ({0})',
+'Zeitfenster':'Time window','optional':'optional','Rezept skalieren (Faktor)':'Scale recipe (factor)','Raumtemperatur':'Room temperature','Gärung verdoppelt ihr Tempo alle ({0})':'Fermentation doubles its speed every ({0})',
 'Einfache Wörter und wenige Einstellungen. Fachbegriffe werden umschrieben.':'Simple words and few settings. Technical terms are put in plain language.',
 'Alle Funktionen. Fachbegriffe findest du unter „Begriffe erklärt“.':'All features. You can find technical terms under Terms explained.',
 'Alles, dazu Bäckerprozente, Gärformel und Skalieren eigener Rezepte.':'Everything, plus baker percentages, fermentation formula and scaling your own recipes.',
@@ -295,8 +295,8 @@ Object.assign(EN_DATA,{
 Object.assign(EN,{'Gärung verdoppelt ihr Tempo alle (°C)':'Fermentation doubles its speed every (°C)'});
 
 Object.assign(EN,{
-'MEHR':'MORE','Brot-Coach':'Bread coach','Fragen und Foto-Check':'Questions and photo check','Starter':'Starter','Dein Starter, Füttern und Peak-Tagebuch':'Your starter, feeding and peak diary','Rezepte':'Recipes','Links, Ordner und Notizen':'Links, folders and notes','Optionen':'Settings','Erfahrung, Sprache, Daten und Hilfe':'Experience, language, data and help',
-'IMPORTIEREN':'IMPORT','HILFE BEI PROBLEMEN':'HELP WITH PROBLEMS','Impressum':'Legal notice',
+'Mehr':'More','Brot-Coach':'Bread coach','Fragen und Foto-Check':'Questions and photo check','Starter':'Starter','Dein Starter, Füttern und Peak-Tagebuch':'Your starter, feeding and peak diary','Rezepte':'Recipes','Links, Ordner und Notizen':'Links, folders and notes','Optionen':'Settings','Erfahrung, Sprache, Daten und Hilfe':'Experience, language, data and help',
+'Importieren':'Import','Hilfe bei Problemen':'Help with problems','Impressum':'Legal notice',
 'Die Datei konnte nicht gelesen werden.':'The file could not be read.','Das ist keine LilDough-Sicherung.':'This is not a LilDough backup.','{0} Einträge einlesen? Gleiche Daten auf diesem Gerät werden überschrieben.':'Import {0} entries? Matching data on this device will be overwritten.',
 'Die App zeigt etwas Altes':'The app shows something old','Schließe die App ganz und öffne sie neu. Hilft das nicht, lösche in den Browser-Einstellungen die Website-Daten für diese Seite. Exportiere vorher deine Daten.':'Close the app completely and open it again. If that does not help, clear the site data for this page in your browser settings. Export your data first.',
 'Keine Erinnerungen bei geschlossener App':'No reminders when the app is closed','Aktiviere Benachrichtigungen unter „Optionen“. Auf dem iPhone geht das nur, wenn die App über „Zum Home-Bildschirm“ installiert ist.':'Turn on notifications under "Settings". On the iPhone this only works if the app is installed via "Add to Home Screen".',
@@ -305,9 +305,9 @@ Object.assign(EN,{
 'Deine Fragen und Fotos werden zur Beantwortung an Google (Gemini) geschickt. Schick keine Fotos von Personen oder privaten Dingen. Einverstanden?':'Your questions and photos are sent to Google (Gemini) to be answered. Do not send photos of people or private things. Do you agree?','Ohne deine Zustimmung kann der Coach nicht antworten.':'The coach cannot answer without your consent.'
 });
 Object.assign(EN,{
-'TUTORIAL':'TUTORIAL','Hefe Hanz zeigt dir die App, als kurze Tour oder als Video mit allen Funktionen.':'Yeasty Hans shows you the app, as a short tour or as a video with all features.','KURZE TOUR':'SHORT TOUR','VIDEO ANSEHEN':'WATCH VIDEO',
+'Tutorial':'Tutorial','Hefe Hanz zeigt dir die App, als kurze Tour oder als Video mit allen Funktionen.':'Yeasty Hans shows you the app, as a short tour or as a video with all features.','Kurze Tour':'Short tour','Video ansehen':'Watch video',
 'Dein Niveau kannst du hier jederzeit ändern. Es bestimmt, welche Begriffe und Einstellungen du siehst. Alles, was du in den Optionen einstellst, wirkt sofort auf die ganze App.':'You can change your level here at any time. It decides which terms and settings you see. Everything you set here takes effect right away in the whole app.',
-'z. B. Hanz':'e.g. Hans','ÜBERSPRINGEN':'SKIP','WEITER':'NEXT','LOS GEHT’S':'LET’S GO','ABSPIELEN':'PLAY','PAUSE':'PAUSE','NOCHMAL':'AGAIN','Zurück':'Back','Weiter':'Next','Schließen':'Close','Video-Tutorial':'Video tutorial',
+'z. B. Hanz':'e.g. Hans','Überspringen':'Skip','Weiter':'Next','Los geht’s':'Let’s go','Abspielen':'Play','Pause':'Pause','Nochmal':'Again','Zurück':'Back','Weiter':'Next','Schließen':'Close','Video-Tutorial':'Video tutorial',
 'Blubb blubb.':'Blub blub.','Mehl her!':'Flour, please!','Heute backen wir was Schönes.':'Let’s bake something nice today.','Kitzel mich nicht!':'Don’t tickle me!','Ich wachse und wachse.':'I keep on growing.',
 'Lecker, danke!':'Yummy, thanks!','Mmmh, frisches Mehl.':'Mmmh, fresh flour.','Jetzt hab ich Kraft.':'Now I’m strong.','Ich hab Hunger.':'I’m hungry.','Fütterst du mich bald?':'Will you feed me soon?',
 'Hallo, ich bin Hefe Hanz. Ich zeige dir kurz, wie LilDough funktioniert.':'Hi, I’m Yeasty Hans. Let me quickly show you how LilDough works.',
@@ -328,7 +328,7 @@ Object.assign(EN,{
 });
 
 Object.assign(EN,{
-'BROT-COACH':'BREAD COACH','Fotos werden vorher verkleinert, damit sie schnell ankommen.':'Photos are made smaller first so they arrive quickly.','Alles liegt nur auf diesem Gerät. Mit Exportieren sicherst du es als Datei.':'Everything is stored on this device only. Export saves it as a file.',
+'Brot-Coach':'Bread coach','Fotos werden vorher verkleinert, damit sie schnell ankommen.':'Photos are made smaller first so they arrive quickly.','Alles liegt nur auf diesem Gerät. Mit Exportieren sicherst du es als Datei.':'Everything is stored on this device only. Export saves it as a file.',
 'Das Tageslimit des Coachs ist für heute erreicht. Morgen geht es weiter.':'The coach has reached its daily limit. It will be back tomorrow.','Der Coach ist gerade nicht erreichbar. Versuch es später noch einmal.':'The coach is not available right now. Please try again later.',
 'Plan, Starter, Rezepte, Chat und Einstellungen bleiben in diesem Browser. Unter „Meine Daten“ kannst du alles exportieren oder löschen.':'Plan, starter, recipes, chat and settings stay in this browser. Under "My data" you can export or delete everything.',
 'Fragen und Fotos gehen über unseren Server an Google (Gemini). Der Server speichert nur eine zufällige Geräte-ID für das Tageslimit. Schick keine Fotos von Personen oder privaten Dingen.':'Questions and photos go through our server to Google (Gemini). The server only stores a random device ID for the daily limit. Do not send photos of people or private things.',
@@ -337,7 +337,7 @@ Object.assign(EN,{
 
 
 Object.assign(EN,{
-'BEARBEITEN':'EDIT','KAMERA':'CAMERA','GALERIE':'GALLERY','EIGENES REZEPT SCHREIBEN':'WRITE YOUR OWN RECIPE','Name':'Name','Foto':'Photo','Foto gespeichert.':'Photo saved.','Das Foto konnte nicht gespeichert werden.':'The photo could not be saved.',
+'Bearbeiten':'Edit','Kamera':'Camera','Galerie':'Gallery','Eigenes Rezept schreiben':'Write your own recipe','Name':'Name','Foto':'Photo','Foto gespeichert.':'Photo saved.','Das Foto konnte nicht gespeichert werden.':'The photo could not be saved.',
 'Es passen höchstens 50 Rezepte in die Liste.':'The list holds at most 50 recipes.','Wie heißt dein Rezept?':'What is your recipe called?','Rezept angelegt. Trag Zutaten und Schritte ein.':'Recipe created. Add ingredients and steps.','„{0}“ wirklich löschen?':'Really delete "{0}"?',
 'Diktieren':'Dictate','Antworten vorlesen':'Read answers aloud','Vorlesen':'Read aloud','Ich lese dir die Antworten vor.':'I will read the answers to you.',
 'Bitte erlaube den Zugriff aufs Mikrofon.':'Please allow access to the microphone.','Diktieren hat nicht geklappt.':'Dictation did not work.','Dein Browser kann hier nicht diktieren. Nutze das Mikrofon auf deiner Tastatur.':'Your browser cannot dictate here. Use the microphone on your keyboard.',
@@ -349,9 +349,24 @@ Object.assign(EN,{'Vollständige Datenschutzerklärung und Impressum':'Full priv
 Object.assign(EN,{'Erinnerungen kommen zu spät':'Reminders arrive late','Unser Server schickt sie pünktlich, aber Akkusparen auf dem Handy kann sie aufhalten. Samsung: Einstellungen, Akku, Hintergrundnutzungslimits, „Nie schlafende Apps“ und dort Chrome und LilDough hinzufügen. Andere Android-Handys: in den App-Infos von Chrome unter Akku „Nicht eingeschränkt“ wählen.':'Our server sends them on time, but battery saving on the phone can hold them back. Samsung: Settings, Battery, Background usage limits, "Never sleeping apps", then add Chrome and LilDough. Other Android phones: in the app info of Chrome under Battery choose "Unrestricted".'});
 
 Object.assign(EN,{
-'OFEN':'OVEN','{0} Ober-/Unterhitze':'{0} top and bottom heat','Ober-/Unterhitze {0}, bei Umluft etwa {1}':'Top and bottom heat {0}, with fan about {1}','Dauer ca. {0} bis {1} Min':'About {0} to {1} min',
+'Ofen':'Oven','{0} Ober-/Unterhitze':'{0} top and bottom heat','Ober-/Unterhitze {0}, bei Umluft etwa {1}':'Top and bottom heat {0}, with fan about {1}','Dauer ca. {0} bis {1} Min':'About {0} to {1} min',
 'Den Topf mit Deckel gleich mit aufheizen.':'Heat the pot with its lid at the same time.','Untere Schiene. Mit Deckel entsteht Dampf, also den Ofen nicht öffnen.':'Lower rack. The lid traps steam, so keep the oven closed.',
 'Mit Dampf: eine Schale mit heißem Wasser auf den Ofenboden stellen und nach 10 Min den Dampf kurz ablassen.':'With steam: put a tray of hot water on the oven floor and let the steam out briefly after 10 min.','Unteres Drittel, ohne Dampf.':'Lower third, no steam.',
 'Fertig, wenn die Kruste kräftig braun ist und der Boden beim Klopfen hohl klingt. Innen hat das Brot dann etwa {0}.':'Done when the crust is deep brown and the bottom sounds hollow when tapped. Inside the bread is then about {0}.',
 '{0} ist fertig':'{0} is done','Tippe auf „Erledigt“, dann plane ich den nächsten Schritt.':'Tap "Done" and I will plan the next step.','Erledigt':'Done','„{0}“ läuft noch.':'"{0}" is still running.','„{0}“ erledigt.':'"{0}" done.'
+});
+
+/* Build 35: neuer Aufbau */
+Object.assign(EN,{
+'OK':'OK','Stoppen':'Stop','Anlegen':'Create','Einverstanden':'I agree','Leeren':'Clear','Einlesen':'Import','Testen':'Test','An':'On','Aus':'Off','Jetzt':'Now','Noch':'Left','Weniger':'Less','Mehr davon':'More',
+'Wie viel?':'How much?','Nach Personen':'By people','Nach Mehl':'By flour','Mehl in g':'Flour in g','Wann?':'When?','Feineinstellungen':'Fine tuning','Frühestmögliche Zeit nehmen':'Use the earliest possible time','Was soll zur Zielzeit fertig sein?':'What should be ready by then?',
+'Allgemein':'General','Hilfe':'Help','Daten und Datenschutz':'Data and privacy','Ablauf':'Schedule','Deine Brote mit Foto und Sternen':'Your breads with photo and stars','z. B. 500':'e.g. 500','API-Key einfügen':'Paste API key',
+'{0} bis {1}':'{0} to {1}','{0} für {1}':'{0} for {1}','Schritt {0} von {1}':'Step {0} of {1}','Fertig seit':'Done for','Fertig um {0}':'Done at {0}','War um {0} fertig':'Was done at {0}','Danach: {0}':'Next: {0}','Einen Schritt zurück':'Back one step',
+'Los geht es {0}.':'Start {0}.','In den Ofen {0}, essfertig {1}.':'Into the oven {0}, ready to eat {1}.','Teig: {0} % Wasser, {1} % Starter, {2} % Salz (bezogen auf das Mehl).':'Dough: {0} % water, {1} % starter, {2} % salt (relative to the flour).',
+'Level {0}, {1}. {2} {3} alt, {4} {5} gebacken.':'Level {0}, {1}. {2} {3} old, {4} {5} baked.',
+'Ein paar Brotsorten fehlen noch. Sie erscheinen, sobald du Internet hast.':'A few breads are still missing. They appear as soon as you are online.','Das Rezept zu deinem Plan gibt es nicht mehr. Der Plan wurde beendet.':'The recipe for your plan no longer exists. The plan was ended.',
+'Bitte eine Temperatur zwischen {0} und {1} eingeben.':'Please enter a temperature between {0} and {1}.','Bitte eine Mehlmenge zwischen 50 und 5000 g eingeben.':'Please enter between 50 and 5000 g of flour.','Sicherung einlesen? Gleiche Daten auf diesem Gerät werden überschrieben.':'Import this backup? Matching data on this device will be overwritten.',
+'Der Starter besteht je zur Hälfte aus Mehl und Wasser. Das ist oben schon eingerechnet, du musst nichts abziehen.':'The starter is half flour and half water. That is already included above, you do not need to subtract anything.',
+'Wenn ein Schritt fertig ist, kommt eine Mitteilung, auch bei geschlossener App. Auf dem iPhone klappt das nur, wenn die App über „Zum Home-Bildschirm“ installiert ist.':'When a step is done you get a notification, even when the app is closed. On the iPhone this only works if the app is installed via "Add to Home Screen".',
+'Alles liegt nur auf diesem Gerät. Mit Exportieren sicherst du es samt Fotos als Datei.':'Everything is stored on this device only. Export saves it as a file, photos included.'
 });
