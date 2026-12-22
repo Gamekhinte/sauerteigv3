@@ -28,7 +28,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script>try{var th=JSON.parse(localStorage.getItem('sb_theme'));if(th==='dark'||th==='light')document.documentElement.setAttribute('data-theme',th)}catch(e){}</script>
 <link rel="preload" href="fonts/zilla-slab-700.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=36">
+<link rel="stylesheet" href="styles.css?v=37">
 <title>LilDough</title>
 </head>
 <body>
@@ -63,6 +63,7 @@
   <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
   <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20S4 15 4 9.5A4 4 0 0 1 12 8a4 4 0 0 1 8 1.5C20 15 12 20 12 20z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.5"/><path d="M4 21c.6-4 3.900-6.500 8-6.500s7.400 2.500 8 6.500"/></symbol>
 </defs></svg>
 <header><h1>LilDough</h1><button type="button" class="hb" data-go="set" aria-label="Optionen"><svg class="ic"><use href="#i-gear"/></svg></button></header>
 <main>
@@ -112,6 +113,11 @@
   <div class="card endcard" id="stopRow" hidden><button class="btn danger" id="newBake"><svg class="ic"><use href="#i-stop"/></svg> Stoppen und alles löschen</button></div>
 </section>
 
+<section id="tab-konto" class="tab">
+  <button type="button" class="back" id="kBack" data-go="more"><svg class="ic"><use href="#i-back"/></svg>Mehr</button>
+  <div class="card" id="kBox"></div>
+</section>
+
 <section id="tab-calc" class="tab">
   <div class="card">
     <h2>Rechner</h2>
@@ -144,6 +150,7 @@
       <button type="button" data-go="pet"><svg class="ic"><use href="#i-jar"/></svg><b>Starter</b><span>Dein Starter, Füttern und Peak-Tagebuch</span></button>
       <button type="button" data-go="ck"><svg class="ic"><use href="#i-book"/></svg><b>Rezepte</b><span>Links, Ordner und Notizen</span></button>
       <button type="button" data-go="jr"><svg class="ic"><use href="#i-star"/></svg><b>Back-Tagebuch</b><span>Deine Brote mit Foto und Sternen</span></button>
+      <button type="button" data-go="konto"><svg class="ic"><use href="#i-user"/></svg><b>Konto</b><span id="mKonto"></span></button>
       <button type="button" data-go="set"><svg class="ic"><use href="#i-gear"/></svg><b>Optionen</b><span>Erfahrung, Sprache, Daten und Hilfe</span></button>
     </div>
   </div>
@@ -312,14 +319,14 @@
   </div>
   <div class="card">
     <h2>Hilfe</h2>
-    <p class="muted">Hefe Hanz zeigt dir die App, als kurze Tour oder als Video mit allen Funktionen.</p>
-    <div class="row"><button class="btn ghost" id="tutAgain" type="button">Kurze Tour</button><button class="btn" id="vidOpen" type="button">Video ansehen</button></div>
+    <p class="muted">Hefe Hanz zeigt dir die App, zum Mitmachen oder als Video mit allen Funktionen.</p>
+    <div class="row"><button class="btn ghost" id="tutAgain" type="button">Zum Mitmachen</button><button class="btn" id="vidOpen" type="button">Video ansehen</button></div>
     <details class="fold in"><summary><span class="ft">Hilfe bei Problemen</span><span class="fs"></span><svg class="ic"><use href="#i-down"/></svg></summary><div class="fb"><div class="legal" id="helpBox"></div></div></details>
     <details class="fold in"><summary><span class="ft">Begriffe erklärt</span><span class="fs"></span><svg class="ic"><use href="#i-down"/></svg></summary><div class="fb"><div class="legal" id="gloss"></div></div></details>
   </div>
   <div class="card">
     <h2>Daten und Datenschutz</h2>
-    <p class="muted">Alles liegt nur auf diesem Gerät. Mit Exportieren sicherst du es samt Fotos als Datei.</p>
+    <p class="muted">Ohne Konto liegt alles nur auf diesem Gerät. Mit Exportieren sicherst du es samt Fotos als Datei.</p>
     <div class="row"><button class="btn ghost" id="dataExp">Exportieren</button><button class="btn ghost" id="dataImp">Importieren</button></div>
     <input type="file" id="dataFile" accept="application/json,.json" hidden>
     <details class="fold in"><summary><span class="ft">Datenschutz</span><span class="fs"></span><svg class="ic"><use href="#i-down"/></svg></summary><div class="fb"><div class="legal" id="legal"></div></div></details>
@@ -349,14 +356,6 @@
     <button type="button" class="lv" data-lv="pro"><b>Profi</b><span>Ich kenne die Fachbegriffe und will volle Kontrolle, auch Bäckerprozente.</span></button>
   </div>
 </div>
-<div id="tut" class="onb" role="dialog" aria-modal="true" aria-labelledby="tutT" hidden>
-  <div class="onbc tutc">
-    <div id="tutHz" class="tuthz"></div>
-    <p id="tutT" class="bubble" aria-live="polite"></p>
-    <div id="tutDots" class="dots"></div>
-    <div class="row"><button class="btn ghost" id="tutSkip" type="button">Überspringen</button><button class="btn" id="tutNext" type="button">Weiter</button></div>
-  </div>
-</div>
 <div id="vid" class="onb" role="dialog" aria-modal="true" aria-label="Video-Tutorial" hidden>
   <div class="onbc vidc">
     <div class="vstage"><img id="vImg" alt=""><div id="vHz" class="vhz"></div></div>
@@ -370,10 +369,12 @@
     </div>
   </div>
 </div>
-<script src="i18n.js?v=36"></script>
-<script src="extra-breads.js?v=36"></script>
-<script src="hanz.js?v=36"></script>
-<script src="app.js?v=36"></script>
-<script src="voice.js?v=36"></script>
+<script src="i18n.js?v=37"></script>
+<script src="extra-breads.js?v=37"></script>
+<script src="hanz.js?v=37"></script>
+<script src="app.js?v=37"></script>
+<script src="voice.js?v=37"></script>
+<script src="tour.js?v=37"></script>
+<script src="konto.js?v=37"></script>
 </body>
 </html>

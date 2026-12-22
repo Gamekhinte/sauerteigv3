@@ -3,11 +3,14 @@ const SB_URL='https://rsirxtxeiolsaultreuz.supabase.co';
 const SB_KEY='sb_publishable_VYVOJ--pfOlhIES2swipGg_E33b0185';
 const CONTACT=''; // Kontakt für die Datenschutzerklärung, z. B. 'name@example.com' (leer = Zeile wird nicht angezeigt)
 const IMPRESSUM={name:'',addr:'',mail:CONTACT}; // Pflichtangaben nach § 5 DDG, vor dem Launch ausfüllen (Name, Straße, PLZ Ort)
-const BUILD='36';
+const BUILD='37';
 const $=id=>document.getElementById(id);
 const LS={get:(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch{return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del:k=>{try{localStorage.removeItem(k)}catch{}}};
 const ICON=n=>`<svg class="ic"><use href="#i-${n}"/></svg>`;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let ueb=false; // läuft gerade der Übungsplan aus dem Tutorial?
+{const u=LS.get('sb_ueb',null);if(u){if(u.plan)LS.set('sb_plan',u.plan);else LS.del('sb_plan');LS.del('sb_ueb')}} // Tutorial wurde mittendrin geschlossen: echten Plan zurückholen
+const NUR_HIER=['sb_key','sb_breads','sb_dev','sb_konto','sb_wartet','sb_first','sb_ueb','sb_hallo']; // gehört nicht in Export und Import
 let breads=[],plan=LS.get('sb_plan',null),chat=LS.get('sb_chat',[]),pend=null;
 const ALLDAYS=[0,1,2,3,4,5,6];
 let quiet=LS.get('sb_quiet',null); // {on, wins:[{from,to,days}]}, bis zu 3 Zeitfenster
@@ -44,11 +47,11 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')askDone?.(false)});
 
 /* ---------- Tabs ---------- */
 const NAV=[...document.querySelectorAll('nav button')];
-const SUB=['chat','pet','ck','set','jr']; // liegen hinter „Mehr“
+const SUB=['chat','pet','ck','set','jr','konto']; // liegen hinter „Mehr“
 let curTab='bake';
 function goTab(n,back){
   if(!back&&n!==curTab)try{history.pushState({tab:n},'')}catch{} // Zurück-Taste führt durch die Seiten statt aus der App
-  curTab=n;const nb=SUB.includes(n)?'more':n;
+  curTab=n;if(n==='konto'&&typeof drawKonto==='function')drawKonto();const nb=SUB.includes(n)?'more':n;
   NAV.forEach(x=>x.classList.toggle('on',x.dataset.tab===nb));
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.id==='tab-'+n));
   window.scrollTo(0,0);
@@ -57,6 +60,7 @@ NAV.forEach(b=>b.onclick=()=>{if(b.dataset.tab!==curTab)goTab(b.dataset.tab)});
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>goTab(b.dataset.go));
 addEventListener('popstate',e=>{
   askDone?.(false);if(!$('vid').hidden)$('vClose').click();
+  if(typeof closeTour==='function')closeTour();if(LS.get('sb_first',0)&&LEVEL)return firstDone();
   goTab(e.state?.tab||'bake',true);
 });
 
@@ -341,7 +345,7 @@ $('makePlan').onclick=()=>{
   if(note)toast(note);
   // Berechtigungen müssen per Tipp angefragt werden: jetzt Ton freischalten und ggf. Benachrichtigungen erfragen
   try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch{}
-  if('Notification' in window&&Notification.permission==='default')Notification.requestPermission().then(()=>{notifState();syncPush(true)});
+  if(!ueb&&'Notification' in window&&Notification.permission==='default')Notification.requestPermission().then(()=>{notifState();syncPush(true)});
   keepAwake();
   if(st!==raw)toast(tr('Start auf {0} verschoben (Ruhezeit).',hhmm(st)));
 };
@@ -423,7 +427,7 @@ function drawNow(b){
 }
 function nextStep(){
   const b=pb();if(!b)return;const S=b.bread_steps;
-  if(pet.active&&/Starter füttern/.test(S[plan.idx].title))feedPet(true); // Schritt erledigt = Starter gefüttert
+  if(!ueb&&pet.active&&/Starter füttern/.test(S[plan.idx].title))feedPet(true); // Schritt erledigt = Starter gefüttert
   if(plan.idx>=S.length-1){jDraft={bread:b.name,temp:plan.temp??temp,hours:Math.round((Date.now()-plan.starts[0])/36e5*2)/2};LS.set('sb_jdraft',jDraft);plan=null;LS.del('sb_plan');setTimeout(()=>openJournal(jDraft),400);if(pet.active){pet.bakes++;addXp(50);drawPet()}render();setMode(mode);toast(pet.active?tr('Fertig! Lass es gut auskühlen. {0} bekommt +50 XP.',pet.name):tr('Fertig! Lass es gut auskühlen.'));return}
   plan.idx++;plan.starts[plan.idx]=Date.now();LS.set('sb_plan',plan);render();if(curTab==='bake')scrollTo(0,0);
 }
@@ -478,9 +482,9 @@ async function ensurePush(){
 // Schickt die Erinnerungen des aktuellen Schritts an den Server. Die nächsten folgen erst, wenn der Schritt erledigt ist,
 // damit nie eine Meldung zu einem Schritt kommt, der noch gar nicht dran ist.
 function syncPush(force){
-  clearTimeout(pushT);
+  clearTimeout(pushT);if(ueb)return; // Übungsplan meldet sich nicht
   pushT=setTimeout(async()=>{
-    const b=pb();
+    if(ueb)return;const b=pb();
     if(!b&&!pushEp)return;
     const ep=await ensurePush();if(!ep)return;
     let jobs=[];
@@ -548,6 +552,8 @@ $('icsBtn').onclick=()=>{
 
 /* ---------- Rezepte: Links, Ordner und eigene Notizen ---------- */
 let ckFilter='all',ckOpen=-1;
+// Foto einsetzen. Liegt es auf einem anderen Gerät, bleibt der Platz leer statt kaputt
+const photoIn=(im,id)=>photoGet(id).then(d=>{if(d)im.src=d;else im.remove()}).catch(()=>im.remove());
 const saveCk=()=>LS.set('sb_ck',ck);
 // Erkennt einen Link (auch aus Teilen-Text) und leitet den Titel aus dem Text oder der Adresse ab
 function parseLink(txt){
@@ -598,7 +604,7 @@ function drawCk(){
   L.querySelectorAll('[data-nt]').forEach(x=>x.onchange=()=>{const r=ck.recipes[+x.dataset.nt];r.title=x.value.trim().slice(0,80)||r.title;saveCk();syncCkBreads();drawCk();fillSelects()});
   L.querySelectorAll('[data-cam]').forEach(b=>b.onclick=()=>{rPhotoFor=+b.dataset.cam;$('rCam').click()});
   L.querySelectorAll('[data-gal]').forEach(b=>b.onclick=()=>{rPhotoFor=+b.dataset.gal;$('rPhoto').click()});
-  L.querySelectorAll('img[data-rph]').forEach(async im=>{try{im.src=await photoGet(im.dataset.rph)}catch{}});
+  L.querySelectorAll('img[data-rph]').forEach(im=>photoIn(im,im.dataset.rph));
 }
 // Eigene Rezepte (ohne Link) und Fotos zu jedem Rezept; Fotos liegen wie im Tagebuch in IndexedDB
 let rPhotoFor=-1;
@@ -886,7 +892,7 @@ async function drawJournal(){
   $('jList').querySelectorAll('[data-ask]').forEach(b=>b.onclick=async()=>{
     const e=jr.find(x=>x.id===b.dataset.ask);try{const p=await photoGet(e.id);setPend(await shrink(p));$('chatIn').value=tr('Bewerte bitte die Krume und Kruste meines Brotes ({0}) und gib mir einen Tipp.',td(e.bread));goTab('chat')}catch{toast(tr('Das Bild konnte nicht gelesen werden.'))}});
   // Vorschaubilder erst nach dem Zeichnen aus IndexedDB laden
-  $('jList').querySelectorAll('img[data-ph]').forEach(async im=>{try{im.src=await photoGet(im.dataset.ph)}catch{}});
+  $('jList').querySelectorAll('img[data-ph]').forEach(im=>photoIn(im,im.dataset.ph));
 }
 function openJournal(d,ed){
   if(curTab!=='jr')goTab('jr');
@@ -953,7 +959,7 @@ function settingsUI2(){
   tempLabels();
 }
 document.querySelectorAll('#lvSeg button').forEach(b=>b.onclick=()=>setLevel(b.dataset.lv));
-document.querySelectorAll('.lv').forEach(b=>b.onclick=()=>{setLevel(b.dataset.lv);if(!LS.get('sb_tut',0))openTut()});
+document.querySelectorAll('.lv').forEach(b=>b.onclick=()=>{setLevel(b.dataset.lv);if(!LS.get('sb_tut',0))firstStart()});
 document.querySelectorAll('#onbLang button').forEach(b=>b.onclick=()=>setLang(b.dataset.l));
 document.querySelectorAll('#bigSeg button').forEach(b=>b.onclick=()=>{LS.set('sb_big',+b.dataset.b);applyBig();settingsUI2()});
 document.querySelectorAll('#unitSeg button').forEach(b=>b.onclick=()=>{units=b.dataset.u;LS.set('sb_units',units);refreshAll()});
@@ -1000,10 +1006,11 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',applyThem
 function settingsUI(){
   document.querySelectorAll('#langSeg button').forEach(b=>b.classList.toggle('on',b.dataset.l===LANG));
   document.querySelectorAll('#themeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.th===theme()));
-  const L=[[tr('Was auf deinem Gerät gespeichert wird'),tr('Plan, Starter, Rezepte, Chat und Einstellungen bleiben in diesem Browser. Unter „Meine Daten“ kannst du alles exportieren oder löschen.')],
+  const L=[[tr('Was auf deinem Gerät gespeichert wird'),tr('Ohne Konto bleiben Plan, Starter, Rezepte, Chat und Einstellungen nur in diesem Browser. In den Optionen kannst du alles exportieren oder löschen.')],
     [tr('Was an Server geht'),tr('Die Brotsorten kommen von unserem Server (Supabase, EU). Für Erinnerungen bei geschlossener App speichert der Server dein Push-Abo sowie Zeitpunkte und Texte der Erinnerungen, bis sie verschickt sind. Gegen Missbrauch wird deine IP-Adresse kurz für Zähler genutzt.')],
+    [tr('Konto'),tr('Mit Konto sichert unser Server (Supabase, EU) Plan, Rezepte, Tagebuch, Starter und Einstellungen. Fotos und Chat bleiben auf dem Gerät. Angemeldet wirst du über dein screame-Konto, eine Prüfung von Cloudflare hält Bots ab.')],
     [tr('Coach'),tr('Fragen und Fotos gehen über unseren Server an Google (Gemini). Der Server speichert nur eine zufällige Geräte-ID für das Tageslimit. Schick keine Fotos von Personen oder privaten Dingen.')],
-    [tr('Rezepte'),tr('Links, Ordner und Notizen bleiben auf deinem Gerät. Die App liest keine fremden Rezeptseiten aus.')],
+    [tr('Rezepte'),tr('Links, Ordner und Notizen bleiben ohne Konto auf deinem Gerät. Die App liest keine fremden Rezeptseiten aus.')],
     [tr('Diktieren und Vorlesen'),tr('Beim Diktieren nutzt die App die Spracherkennung deines Browsers. Je nach Gerät verarbeitet sie Google oder Apple. Vorlesen läuft über die Sprachausgabe deines Geräts.')]];
   $('legal').innerHTML=L.map(([h,p])=>`<h3>${esc(h)}</h3><p>${esc(p)}</p>`).join('')+(CONTACT?`<h3>${esc(tr('Kontakt'))}</h3><p>${esc(CONTACT)}</p>`:'')+`<p><a href="datenschutz.html${LANG==='en'?'#en':''}" target="_blank" rel="noopener">${esc(tr('Vollständige Datenschutzerklärung und Impressum'))}</a></p>`;
   const I=IMPRESSUM;
@@ -1013,7 +1020,7 @@ function settingsUI(){
     [tr('Keine Erinnerungen bei geschlossener App'),tr('Aktiviere Benachrichtigungen unter „Optionen“. Auf dem iPhone geht das nur, wenn die App über „Zum Home-Bildschirm“ installiert ist.')],
     [tr('Erinnerungen kommen zu spät'),tr('Unser Server schickt sie pünktlich, aber Akkusparen auf dem Handy kann sie aufhalten. Samsung: Einstellungen, Akku, Hintergrundnutzungslimits, „Nie schlafende Apps“ und dort Chrome und LilDough hinzufügen. Andere Android-Handys: in den App-Infos von Chrome unter Akku „Nicht eingeschränkt“ wählen.')],
     [tr('Der Coach antwortet nicht'),tr('Bei Überlastung probiert die App andere Modelle. Warte kurz und versuch es dann erneut.')],
-    [tr('Meine Daten sind weg'),tr('Alles liegt nur auf deinem Gerät. Exportiere regelmäßig und lade die Datei mit „Importieren“ wieder ein.')]];
+    [tr('Meine Daten sind weg'),tr('Ohne Konto liegt alles nur auf deinem Gerät. Erstell unter „Mehr“ ein Konto oder exportiere regelmäßig und lade die Datei mit „Importieren“ wieder ein.')]];
   $('helpBox').innerHTML=H.map(([h,p])=>`<h3>${esc(h)}</h3><p>${esc(p)}</p>`).join('');
 }
 function setLang(l){
@@ -1023,7 +1030,7 @@ document.querySelectorAll('#langSeg button').forEach(b=>b.onclick=()=>setLang(b.
 document.querySelectorAll('#themeSeg button').forEach(b=>b.onclick=()=>{LS.set('sb_theme',b.dataset.th);applyTheme();settingsUI()});
 $('goKey').onclick=()=>{goTab('chat');$('keyBox').open=true};
 $('dataExp').onclick=async()=>{
-  const o={};Object.keys(localStorage).filter(k=>k.startsWith('sb_')&&k!=='sb_key'&&k!=='sb_breads'&&k!=='sb_dev').forEach(k=>o[k]=LS.get(k,null));
+  const o={};Object.keys(localStorage).filter(k=>k.startsWith('sb_')&&!NUR_HIER.includes(k)).forEach(k=>o[k]=LS.get(k,null));
   const ph={};for(const id of [...jr.filter(e=>e.photo).map(e=>e.id),...ck.recipes.map(x=>x.photo).filter(Boolean)])try{const d=await photoGet(id);if(d)ph[id]=d}catch{}
   if(Object.keys(ph).length)o._photos=ph;
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:'application/json'}));a.download='lildough-daten.json';a.click();
@@ -1032,7 +1039,7 @@ $('dataImp').onclick=()=>$('dataFile').click();
 $('dataFile').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
   let o;try{o=JSON.parse(await f.text())}catch{return toast(tr('Die Datei konnte nicht gelesen werden.'))}
-  const ks=o&&typeof o==='object'&&!Array.isArray(o)?Object.keys(o).filter(k=>k.startsWith('sb_')&&k!=='sb_key'&&k!=='sb_breads'&&k!=='sb_dev'):[];
+  const ks=o&&typeof o==='object'&&!Array.isArray(o)?Object.keys(o).filter(k=>k.startsWith('sb_')&&!NUR_HIER.includes(k)):[];
   if(!ks.length)return toast(tr('Das ist keine LilDough-Sicherung.'));
   if(!await ask(tr('Sicherung einlesen? Gleiche Daten auf diesem Gerät werden überschrieben.'),{ok:tr('Einlesen')}))return;
   for(const [id,d] of Object.entries(o._photos||{}))if(/^data:image\//.test(d))try{await photoPut(id,d)}catch{}
@@ -1040,7 +1047,8 @@ $('dataFile').onchange=async e=>{
   location.reload();
 };
 $('dataDel').onclick=async()=>{
-  if(!await ask(tr('Wirklich alles löschen? Plan, Starter, Rezepte, Chat und Einstellungen auf diesem Gerät sind dann weg.'),{ok:tr('Alles löschen'),danger:true}))return;
+  if(!await ask(tr('Wirklich alles löschen? Plan, Starter, Rezepte, Chat und Einstellungen auf diesem Gerät sind dann weg.')+(konto?' '+tr('Die Sicherung in deinem Konto bleibt. Du löschst sie unter „Konto“.'):''),{ok:tr('Alles löschen'),danger:true}))return;
+  const kk=konto?.key;syncStop=true;if(kk)kApi({action:'abmelden',schluessel:kk}).catch(()=>{});
   // Push abmelden, aber nie darauf hängen bleiben (kein Service Worker, kein Netz)
   await Promise.race([sleep(4000),(async()=>{try{
     const sub=await (await navigator.serviceWorker.ready).pushManager.getSubscription(),ep=pushEp||sub?.endpoint;
@@ -1054,7 +1062,7 @@ $('dataDel').onclick=async()=>{
 function syncTempUI(){tempLabels();document.querySelectorAll('.tempIn').forEach(i=>{if(document.activeElement!==i)i.value=tShow(temp)});document.querySelectorAll('.tempNote').forEach(e=>e.textContent=tempNote())}
 function refreshAll(){
   applyLevel();settingsUI2();quietUI();fillFeedRatio();syncTempUI();fillFlours();waterGuide();feedGuide();fillSelects();modeLabels();preview();
-  render();drawPet();drawCk();drawChat();keyState();notifState();updateHints();settingsUI();drawJournal();coachChips();syncAria();
+  render();drawPet();drawCk();drawChat();keyState();notifState();updateHints();settingsUI();drawJournal();coachChips();if(typeof drawKonto==='function')drawKonto();syncAria();
 }
 
 /* ---------- Start ---------- */

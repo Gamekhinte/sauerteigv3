@@ -198,9 +198,6 @@ html[data-big="1"] .count{font-size:36px}html[data-big="1"] .jarrow{gap:14px}htm
 @keyframes hzheart{from{opacity:1;transform:translateY(0) scale(.6)}to{opacity:0;transform:translateY(-90px) scale(1.2)}}
 
 /* Tour und Video */
-.tutc{text-align:center}.tuthz svg{width:150px;height:150px;display:block;margin:0 auto}
-.bubble{margin:8px 0 16px;font-size:17px;min-height:74px}
-.dots{display:flex;justify-content:center;gap:8px;margin-bottom:16px}.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--dough)}
 .vidc{padding:14px}.vstage{position:relative;background:var(--soft);overflow:hidden;height:min(56vh,480px);display:flex;align-items:center;justify-content:center}
 .vstage img{max-width:100%;max-height:100%;object-fit:contain;display:block}
 .vhz{position:absolute;left:4px;bottom:0;width:112px;height:112px}.vhz svg{width:100%;height:100%}
@@ -212,3 +209,14 @@ html[data-big="1"] .count{font-size:36px}html[data-big="1"] .jarrow{gap:14px}htm
 .btn+.muted{margin-top:12px}
 .link,.seg button:not(.on),.btn.ghost,.qrow button:not(.tool),.back,.legal a,#ckMatch a,.ja button,.lv b,nav button.on,.rec .go:not(.on),.keybox summary,.hz-say,.stepper button,.fold summary>.ic,.menu .ic,.micwrap .mic,.msg .say{color:var(--acc2)}
 .ja [data-del],.jitem .ja [data-del]{color:var(--red)}
+/* Konto */
+#kBox a{color:var(--acc2)}
+#kBox .seg{margin:14px 0 18px}#kBox form{margin-bottom:12px}.kmsg{color:var(--red);font-weight:700}.klinks{display:flex;flex-direction:column;align-items:flex-start;margin:4px 0}a.link{display:flex;align-items:center}#kCode{font-size:24px;letter-spacing:.18em;font-weight:700}
+.first nav{display:none}.first header .hb{visibility:hidden}.tsbox{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:70}
+/* Geführtes Tutorial */
+.tour .banner{display:none}
+.tohole{position:fixed;z-index:52;border-radius:10px;border:3px solid var(--dough);box-shadow:0 0 0 200vmax rgba(40,28,16,.72);pointer-events:none}.tohole.voll{inset:0;width:0;height:0;border:0}
+.tohole.puls{animation:puls 1.2s ease-in-out infinite alternate}@keyframes puls{to{border-color:#fff8ea}}
+.tobox{position:fixed;z-index:53;left:12px;right:12px;max-width:440px;margin:0 auto;background:var(--card);border-radius:12px;padding:4px 16px 16px}
+.tohead{display:flex;justify-content:space-between;align-items:center;color:var(--mut);font-size:15px}.torow{display:flex;gap:14px;align-items:center}.torow .hz{width:84px;height:84px;flex:none}.torow p{margin:0 0 6px}.tou{font-weight:700}.tobox .btn{margin-top:10px}
+@media (prefers-reduced-motion:reduce){.tohole.puls{animation:none}}

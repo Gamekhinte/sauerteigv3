@@ -1,5 +1,5 @@
 'use strict';
-/* Hefe Hanz: Maskottchen (Starter-Tab), kurze Tour beim ersten Start und Video-Tutorial in den Optionen.
+/* Hefe Hanz: Maskottchen (Starter-Tab), Reaktionen im Starter-Tab und Video-Tutorial in den Optionen.
    Wird vor app.js geladen. Alles, was Daten aus app.js braucht (LS, pet, goTab, ...), läuft erst in Ereignissen. */
 
 const HZ_INK='#3b2a1a',HZ_GOLD='#e8a94f';
@@ -49,37 +49,8 @@ function hzReact(kind){
 }
 document.getElementById('petArt')?.addEventListener('click',()=>hzReact('tap'));
 
-/* ---------- Kurze Tour ---------- */
-const TUT=['Hallo, ich bin Hefe Hanz. Ich zeige dir kurz, wie LilDough funktioniert.',
-  'Sag mir einfach, wann dein Brot fertig sein soll. Ich rechne rückwärts und sage dir, wann du anfangen musst.',
-  'Für jeden Schritt bekommst du eine Erinnerung, auch wenn die App zu ist. Tippe dafür im Plan auf Aktivieren.',
-  'Schläfst du nachts? Trag unter Ruhezeit ein, wann nichts anstehen soll. Dann startet kein Schritt mitten in der Nacht.',
-  'Unter Mehr findest du den Brot-Coach, deinen Starter, deine Rezepte und die Optionen.',
-  'Dein Niveau kannst du in den Optionen jederzeit ändern. Es bestimmt, welche Begriffe und Einstellungen du siehst. Alles dort wirkt sofort auf die ganze App.'];
-let tutI=0,tutTalk;
+let tutTalk; // Mund bewegt sich im Takt, wenn es keine Aufnahme gibt (geführtes Tutorial: tour.js)
 function hzTalkFor(el,ms){const s=el.querySelector('.hz');if(!s)return;s.classList.add('talk');clearTimeout(tutTalk);tutTalk=setTimeout(()=>s.classList.remove('talk'),ms)}
-let tutTok=0;
-// Hanz spricht die Folie: Aufnahme tut/t-de-1.mp3 usw., sonst bewegt er den Mund im Takt
-async function tutSpeak(t){
-  const tok=++tutTok,box=document.getElementById('tutHz'),s=box.querySelector('.hz'),f=`tut/t-${LANG}-${tutI+1}.mp3`;
-  aStop();
-  if(await aProbe(f)){
-    await V.unlockP;await vWire();if(tok!==tutTok)return;
-    V.audio.src=f;V.audio.onended=()=>{if(tok===tutTok)hzMouth(s,false)};
-    try{await V.audio.play();if(tok!==tutTok)return;hzMouth(s,true,!!V.an);if(V.an)vLip(s);return}catch{}
-  }
-  if(tok===tutTok)hzTalkFor(box,Math.min(4500,t.split(' ').length*260));
-}
-function tutShow(){
-  const t=tr(TUT[tutI]);document.getElementById('tutT').textContent=t;
-  document.getElementById('tutDots').innerHTML=TUT.map((_,i)=>`<i class="${i===tutI?'on':''}"></i>`).join('');
-  document.getElementById('tutNext').textContent=tutI===TUT.length-1?tr('Los geht’s'):tr('Weiter');
-  tutSpeak(t);
-}
-function openTut(){tutI=0;document.getElementById('tutHz').innerHTML=hanzSVG({label:'Hefe Hanz'});document.getElementById('tut').hidden=false;vUnlock(`tut/t-${LANG}-1.mp3`);tutShow()}
-function closeTut(){tutTok++;aStop();document.getElementById('tut').hidden=true;LS.set('sb_tut',1);if(typeof goTab==='function')goTab('bake')}
-document.getElementById('tutNext').onclick=()=>{vUnlock();if(tutI<TUT.length-1){tutI++;tutShow()}else closeTut()};
-document.getElementById('tutSkip').onclick=closeTut;
 
 /* ---------- Video-Tutorial ----------
    Bilder liegen in tut/1.jpg bis tut/9.jpg. Sprachaufnahmen (z. B. aus ElevenLabs) optional als
@@ -145,5 +116,4 @@ vEl('vPlay').onclick=()=>{if(V.playing){vStop();return}if(V.done){V.i=0;V.done=f
 vEl('vPrev').onclick=()=>{const p=V.playing;vStop();V.i=Math.max(0,V.i-1);V.done=false;if(p){V.playing=true;vPlayScene()}else vShow()};
 vEl('vNext').onclick=()=>{const p=V.playing;vStop();V.i=Math.min(VSC.length-1,V.i+1);if(p){V.playing=true;vPlayScene()}else vShow()};
 vEl('vClose').onclick=()=>{vStop();vEl('vid').hidden=true};
-vEl('tutAgain').onclick=()=>openTut();
 vEl('vidOpen').onclick=()=>openVid();

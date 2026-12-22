@@ -31,7 +31,7 @@ nav{display:flex;gap:16px;margin:10px 0 0;font-weight:700}
 <body>
 <main>
 <h1>LilDough</h1>
-<p class="mut">Datenschutzerklärung und Impressum · Stand: 11. Oktober 2026</p>
+<p class="mut">Datenschutzerklärung und Impressum, Stand: 22. Dezember 2026</p>
 <nav><a href="#de">Deutsch</a><a href="#en">English</a><a href="./">Zur App</a></nav>
 
 <section id="de">
@@ -46,15 +46,15 @@ nav{display:flex;gap:16px;margin:10px 0 0;font-weight:700}
 <div class="card">
 <h2>Kurz zusammengefasst</h2>
 <ul>
-<li>LilDough braucht kein Konto. Es gibt keine Werbung, kein Tracking und keine Analyse-Werkzeuge.</li>
-<li>Deine Pläne, Rezepte, Fotos, dein Starter, das Back-Tagebuch und deine Einstellungen bleiben auf deinem Gerät.</li>
-<li>An unseren Server geht nur, was für Erinnerungen und den Brot-Coach nötig ist.</li>
+<li>LilDough funktioniert ohne Konto. Ein Konto ist freiwillig. Es gibt keine Werbung, kein Tracking und keine Analyse-Werkzeuge.</li>
+<li>Deine Pläne, Rezepte, Fotos, dein Starter, das Back-Tagebuch und deine Einstellungen bleiben auf deinem Gerät, solange du kein Konto nutzt.</li>
+<li>An unsere Server geht nur, was für Erinnerungen, den Brot-Coach und das freiwillige Konto nötig ist.</li>
 </ul>
 </div>
 
 <div class="card">
 <h2>1. Daten auf deinem Gerät</h2>
-<p>Die App speichert Plan, Starter, Rezepte, Notizen, Chat-Verlauf, Tagebuch, Fotos und Einstellungen im Speicher deines Browsers (Local Storage und IndexedDB). Diese Daten verlassen dein Gerät nicht. Unter „Optionen“, „Meine Daten“ kannst du sie exportieren, wieder importieren oder komplett löschen. Wenn du die App oder die Website-Daten löschst, sind sie ebenfalls weg.</p>
+<p>Die App speichert Plan, Starter, Rezepte, Notizen, Chat-Verlauf, Tagebuch, Fotos und Einstellungen im Speicher deines Browsers (Local Storage und IndexedDB). Ohne Konto verlassen diese Daten dein Gerät nicht, außer du nutzt Erinnerungen oder den Coach. Unter „Optionen“, „Meine Daten“ kannst du sie exportieren, wieder importieren oder komplett löschen. Wenn du die App oder die Website-Daten löschst, sind sie ebenfalls weg.</p>
 <p>Wir setzen keine Cookies zu Werbe- oder Analysezwecken. Die Speicherung auf deinem Gerät ist technisch nötig, damit die App funktioniert (§ 25 Abs. 2 Nr. 2 TDDDG).</p>
 </div>
 
@@ -70,6 +70,11 @@ nav{display:flex;gap:16px;margin:10px 0 0;font-weight:700}
 <p>Die Liste der Brotsorten wird vom Server geladen. Dabei werden keine persönlichen Daten gespeichert.</p>
 <h3>Erinnerungen (Push-Mitteilungen)</h3>
 <p>Wenn du Erinnerungen aktivierst, speichert der Server dein Push-Abonnement. Das ist eine technische Adresse deines Browsers beim Push-Dienst (Google, Apple, Mozilla oder Microsoft) samt Schlüsseln. Dazu kommen Zeitpunkt und Text der anstehenden Erinnerungen. Erinnerungen werden spätestens einen Tag nach ihrem Termin gelöscht. Beim Stoppen eines Plans werden offene Erinnerungen sofort gelöscht. Ein Push-Abonnement, das der Push-Dienst als ungültig meldet, löschen wir automatisch. Rechtsgrundlage ist die Bereitstellung der von dir gewünschten Funktion (Art. 6 Abs. 1 lit. b DSGVO).</p>
+<h3>Konto und Sicherung (freiwillig)</h3>
+<p>Du kannst dich mit einem screame-Konto anmelden. Es ist dasselbe Konto wie in Gymlimpix und auf screame.de. Dafür verarbeiten wir deine E-Mail-Adresse und dein Passwort (nur verschlüsselt als Prüfwert gespeichert) bei Supabase in der EU. Den Bestätigungscode verschickt der Dienst Resend per E-Mail.</p>
+<p>Bist du angemeldet, speichert der LilDough-Server unter einer Konto-Nummer deinen Plan, deine Rezepte und Notizen, dein Back-Tagebuch, deinen Starter und deine Einstellungen. Fotos und der Chat mit dem Coach werden nicht gesichert. Dazu kommt ein Prüfwert je angemeldetem Gerät, höchstens fünf. Deine E-Mail-Adresse steht nicht in der Sicherung.</p>
+<p>Die Sicherung bleibt, bis du sie in der App unter „Mehr“, „Konto“, „Sicherung löschen“ entfernst. Dein screame-Konto selbst löschst du auf screame.de/konto. Lösche vorher die Sicherung in LilDough. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.</p>
+<p>Zum Schutz vor Bots lädt die Konto-Seite eine Prüfung von Cloudflare (Turnstile, Cloudflare Inc., USA). Dabei verarbeitet Cloudflare deine IP-Adresse und technische Angaben zum Browser (Art. 6 Abs. 1 lit. f DSGVO).</p>
 <h3>Schutz vor Missbrauch</h3>
 <p>Damit niemand den Server überlastet, zählt er Anfragen pro IP-Adresse und pro zufälliger Geräte-ID. Diese Zähler werden nach spätestens zwei Tagen gelöscht (Art. 6 Abs. 1 lit. f DSGVO).</p>
 </div>
@@ -89,7 +94,7 @@ nav{display:flex;gap:16px;margin:10px 0 0;font-weight:700}
 
 <div class="card">
 <h2>6. Deine Rechte</h2>
-<p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch (Art. 15 bis 21 DSGVO) sowie auf Widerruf einer Einwilligung. Da wir keine Konten führen, können wir dich auf dem Server meist nicht zuordnen. Die meisten Daten löschst du direkt in der App unter „Meine Daten“. Für alles andere schreib an die oben genannte E-Mail-Adresse.</p>
+<p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch (Art. 15 bis 21 DSGVO) sowie auf Widerruf einer Einwilligung. Ohne Konto können wir dich auf dem Server meist nicht zuordnen. Die meisten Daten löschst du direkt in der App unter „Meine Daten“. Für alles andere schreib an die oben genannte E-Mail-Adresse.</p>
 <p>Du kannst dich außerdem bei einer Datenschutz-Aufsichtsbehörde beschweren, zum Beispiel bei der Behörde deines Bundeslandes.</p>
 </div>
 </section>
@@ -98,19 +103,21 @@ nav{display:flex;gap:16px;margin:10px 0 0;font-weight:700}
 <div class="card">
 <h2>Privacy policy (English)</h2>
 <p><b>Controller:</b> <span class="ph">[First name Last name]</span>, <span class="ph">[Street]</span>, <span class="ph">[Postcode City]</span>, Germany. E-mail: <span class="ph">[E-mail address]</span></p>
-<p><b>In short:</b> LilDough needs no account and has no ads, tracking or analytics. Your plans, recipes, photos, starter, journal and settings stay on your device.</p>
+<p><b>In short:</b> LilDough works without an account and has no ads, tracking or analytics. Without an account, your plans, recipes, photos, starter, journal and settings stay on your device.</p>
 <h3>On your device</h3>
-<p>All app data is stored in your browser (Local Storage and IndexedDB) and never leaves your device. You can export, import or delete it under Settings, My data.</p>
+<p>All app data is stored in your browser (Local Storage and IndexedDB) and, unless you use an account, reminders or the coach, never leaves your device. You can export, import or delete it under Settings, My data.</p>
 <h3>Hosting</h3>
 <p>The app is served by GitHub Pages (GitHub Inc., USA), which processes technical data such as your IP address to deliver the page.</p>
 <h3>Server (Supabase, EU)</h3>
 <p>The list of breads is loaded from our server. If you turn on reminders, the server stores your push subscription (a technical address at Google, Apple, Mozilla or Microsoft plus keys) and the time and text of upcoming reminders. Reminders are deleted at the latest one day after they are due, open reminders right away when you stop a plan. To prevent abuse, the server counts requests per IP address and per random device ID. These counters are deleted after two days at the latest.</p>
+<h3>Account and backup (optional)</h3>
+<p>You can sign in with a screame account, the same one as in Gymlimpix and on screame.de. For this we process your e-mail address and password (stored only as a hash) at Supabase in the EU. Resend delivers the confirmation code by e-mail. When you are signed in, the LilDough server stores your plan, recipes and notes, journal, starter and settings under an account number, plus a hash for up to five signed-in devices. Photos and the coach chat are not backed up. The backup stays until you delete it in the app under More, Account, Delete backup. You delete the screame account itself on screame.de/konto; please delete the LilDough backup first. The account page loads a bot check by Cloudflare (Turnstile, Cloudflare Inc., USA), which processes your IP address and technical browser details.</p>
 <h3>Bread coach (AI)</h3>
 <p>Your question, the last messages of the conversation, a short note about your current baking step and an optional downsized photo are sent through our server to Google (Gemini API, Google LLC, USA) to create the answer. Our server does not store questions, answers or photos. The app asks for your consent before the first use. The coach is meant for people aged 16 and over.</p>
 <h3>Dictation and reading aloud</h3>
 <p>Dictation uses the speech recognition of your browser or operating system, which Google or Apple may process depending on your device. Reading aloud uses your device's speech output.</p>
 <h3>Your rights</h3>
-<p>You have the rights under Articles 15 to 21 GDPR and may withdraw consent at any time. As there are no accounts, most data can be deleted directly in the app. For anything else, write to the e-mail address above. You may also complain to a data protection authority.</p>
+<p>You have the rights under Articles 15 to 21 GDPR and may withdraw consent at any time. Most data can be deleted directly in the app. For anything else, write to the e-mail address above. You may also complain to a data protection authority.</p>
 </div>
 </section>
 </main>
